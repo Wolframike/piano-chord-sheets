@@ -378,12 +378,15 @@ h2.sec small { color: var(--text-2); font-size: 13px; font-weight: 400; }
 .t.seek { cursor: pointer; }
 .t.seek:hover, .line.now .t { color: var(--text); }
 .mrow { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: var(--s2); }
-.meas { position: relative; flex: 0 0 calc(50% - var(--s2)); min-width: calc(var(--s9) * 3); height: calc(var(--s9) + var(--s4)); border-left: 2px solid var(--border-input); }
+.mpair { flex: 0 0 100%; display: flex; flex-wrap: wrap; gap: var(--s2); min-width: 0; }
+@media (min-width: 768px) { .meas.lone { flex: 0 0 calc(50% - var(--s1)); } }
+.meas { position: relative; flex: var(--mg, 1) 1 0; min-width: max(calc(var(--s9) * 3), calc(var(--mg, 1) * 160px)); height: calc(var(--s9) + var(--s4)); border-left: 2px solid var(--border-input); }
 .meas .bl { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--border); }
 .meas.empty::after { content: "（のばす）"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--text-2); font-size: 12px; }
 .cc { position: absolute; top: var(--s1); bottom: var(--s1); padding: 0 var(--s1) 0 var(--s2); overflow: hidden; }
 .cc .top { display: flex; align-items: baseline; gap: var(--s2); margin-bottom: var(--s1); white-space: nowrap; }
 .cc .sym { font-size: 18px; line-height: 1.3; font-weight: 500; letter-spacing: 0; }
+.cc .alt { padding: 0 var(--s1); border: 1px dashed var(--warn); border-radius: var(--r-xs); color: var(--warn); font-size: 11px; line-height: 16px; font-weight: 500; cursor: pointer; }
 .cc .beat { padding: 0 var(--s1); border-radius: var(--r-xs); background: var(--bg); color: var(--text-2); font-size: 12px; line-height: 18px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .cc svg { display: block; width: 100%; max-width: calc(var(--s9) * 2); height: auto; }
 .cc .hands { margin-top: var(--s1); color: var(--text-2); font-size: 12px; line-height: 1.5; white-space: nowrap; }
@@ -460,7 +463,7 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
     <a class="back t-ui" href="index.html"><svg class="icon" aria-hidden="true"><use href="#i-arrow_back"/></svg>曲一覧</a>
     <h1 class="t-h2">火種</h1>
     <p class="t-body muted artist">キタニタツヤ</p>
-    <p class="t-small muted sheet-meta"><span>BPM <b>125（実測）</b></span><span>4/4</span><span id="keyLabel"></span><span>譜面: chord-rinne</span></p>
+    <p class="t-small muted sheet-meta"><span>BPM <b>126</b></span><span>4/4</span><span id="keyLabel"></span><span>譜面: ChordTube</span></p>
   </div>
   <div class="tools toolbar" id="tools">
     <span class="tool-group" role="group" aria-label="移調">
@@ -501,7 +504,7 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
     <summary>凡例と注記<svg class="icon" aria-hidden="true"><use href="#i-expand_more"/></svg></summary>
     <div class="legend-body">
       <p><svg class="sw" viewBox="0 0 16 16" aria-hidden="true"><rect class="k-w rt" x="1" y="1" width="14" height="14" rx="2"/><circle class="k-ring" cx="8" cy="8" r="3.5"/></svg>輪のついた橙の鍵＝いちばん低い音（ルート。分数コードはベース）　<svg class="sw" viewBox="0 0 16 16" aria-hidden="true"><rect class="k-w ch" x="1" y="1" width="14" height="14" rx="2"/></svg>青＝コードの音（C4〜C6）　左手＝左手で弾くベース音（1〜2オクターブ下）　数字＝小節の中の拍　縦線＝小節線　幅＝コードの長さ</p>
-      <p>注: chord-rinneの人力チャート × Chordify実測拍で自動整合（照合スコア87%）。タイム・小節割りは実測、コード綴りはチャート準拠。ズレを感じたらoffsetで微調整を。</p>
+      <p>注: コードと拍の時刻は ChordTube（AI解析モデル v2.1 の自動推定。この曲は版 1 で、利用者の編集はない）のデータ（2026-11-27 に取得）。以前のこのページは chord-rinne の譜面から作っていた。2026-11-27 に ChordTube の時刻とコードで作り直した（動画も ChordTube と同じものに変えた）。コードの枠の幅は読みやすさを優先していて、拍の位置とは比例しない所がある（拍は枠の数字で示す）。行の頭に、前の行から続くコードをもう一度書いた所は鳴らし直さない。ピアノ音は ChordTube と同じ方法で動画に合わせている。</p>
     </div>
   </details>
   <main id="sheet"></main>
@@ -523,48 +526,61 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
     <span class="say" id="syncStatus" role="status"></span>
   </div>
 </div>
-<footer class="site-footer"><div class="container"><p class="disclaimer">譜面: <a href="https://www.chord-rinne.jp/scode.php?id=9980">chord-rinne</a> — コードとタイミングのみ。私的使用。</p></div></footer>
+<footer class="site-footer"><div class="container"><p class="disclaimer">譜面: <a href="https://chordtube.net/videos/HsuZB2oNMpw">ChordTube</a> — コードとタイミングのみ。私的使用。</p></div></footer>
 
 <script>
 "use strict";
 (function () {
-  const ORIG_BPM = 125;
-  const VIDEO_ID = "hA_9r-3jkSg";
-  const BASE = 2;              // UI ±0 = recording key = chart key + BASE semitones (capo)
+  const ORIG_BPM = 126;
+  const VIDEO_ID = "HsuZB2oNMpw";
+  const BASE = 0;              // UI ±0 = recording key = chart key + BASE semitones (capo)
   const NS = "hidane";
-  const SONG = { end: 204.42, sections: [
-    { name: "歌1", lines: [
-      { t:"0:00", ts:0.42, ch:["Am", "N.C.", "Am", "F"], pos:[[0, 0], [1, 6], [2, 0], [3, 0]], M:4 },
-      { t:"0:08", ts:8.02, ch:["Dm", "G6", "Am", "F"], pos:[[0, 0], [1, 0], [2, 0], [3, 0]], M:4 },
-      { t:"0:15", ts:15.64, ch:["Dm", "G6", "Am", "F"], pos:[[0, 0], [1, 0], [2, 0], [3, 0]], M:4 },
-      { t:"0:23", ts:23.26, ch:["Dm", "G6", "FM7", "G", "Am", "C"], pos:[[0, 0], [1, 0], [2, 0], [2, 4], [3, 0], [3, 4]], M:4 },
-      { t:"0:30", ts:30.88, ch:["Dm7", "E7", "Am9", "FM7", "G", "Am", "G", "F#m7-5"], pos:[[0, 0], [0, 4], [1, 0], [2, 0], [2, 4], [3, 0], [3, 2], [3, 4]], M:4 },
-      { t:"0:38", ts:38.5, ch:["FM9", "Em7", "D7", "Am7"], pos:[[0, 0], [0, 4], [1, 0], [2, 0]], M:4 },
-      { t:"0:45", ts:45.17, ch:["G", "D7", "FM9", "G", "Em7", "Am7"], pos:[[0, 0], [1, 0], [2, 0], [2, 4], [3, 0], [3, 4]], M:4 },
-      { t:"0:53", ts:53.74, ch:["Dm7", "Em7", "Am", "N.C.", "Em", "Am", "D", "G"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [2, 4], [3, 0], [3, 4]], M:4 },
-      { t:"1:01", ts:61.36, ch:["CM7", "F#7-9", "B7", "Em", "Em", "Am", "D", "G"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [2, 4], [3, 0], [3, 4]], M:4 },
-      { t:"1:08", ts:68.98, ch:["CM7", "F#7-9", "B7sus4", "B7", "CM7", "B7", "Em7", "Dm7/G"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [2, 4], [3, 0], [3, 4]], M:4 }
+  const SONG = { end: 204.833, eighths: true, sections: [
+    { name: "イントロ", note: "キー Bm", lines: [
+      { t:"0:00", ts:0.383, ch:["Bm", "GM7"], pos:[[0, 0], [3, 0]], tt:[0.383, 6.092], M:4, B:[8, 8, 8, 8], sh:1 },
+      { t:"0:07", ts:7.997, ch:["Em7", "A"], pos:[[0, 0], [1, 0]], tt:[7.997, 9.899], M:2, B:[8, 8], sh:1 }
     ]},
-    { name: "歌2", lines: [
-      { t:"1:16", ts:76.6, ch:["F#m7-5", "B7", "Em7", "D#m7", "Dm7", "C#m7-5", "CM7", "B7", "Em7", "A7/C#"], pos:[[0, 0], [0, 4], [1, 0], [1, 2], [1, 4], [1, 6], [2, 0], [2, 4], [3, 0], [3, 4]], M:4 },
-      { t:"1:24", ts:84.22, ch:["CM7", "B7", "N.C.", "Am", "F"], pos:[[0, 0], [1, 0], [1, 4], [2, 0], [3, 0]], M:4 },
-      { t:"1:31", ts:91.84, ch:["Dm", "G6", "Am", "F"], pos:[[0, 0], [1, 0], [2, 0], [3, 0]], M:4 },
-      { t:"1:39", ts:99.44, ch:["Dm", "G6", "N.C.", "Am", "F"], pos:[[0, 0], [1, 0], [2, 0], [2, 2], [3, 0]], M:4 },
-      { t:"1:47", ts:107.08, ch:["Dm", "G6", "E7/G#", "N.C.", "Am", "F"], pos:[[0, 0], [1, 0], [1, 6], [2, 0], [2, 2], [3, 0]], M:4 },
-      { t:"1:54", ts:114.7, ch:["Dm", "G6", "F#m7-5", "FM7", "G", "Am", "C"], pos:[[0, 0], [1, 0], [1, 6], [2, 0], [2, 4], [3, 0], [3, 4]], M:4 },
-      { t:"2:02", ts:122.3, ch:["Dm7", "E7", "Am9", "FM7", "G", "Am", "G", "F#m7-5"], pos:[[0, 0], [0, 4], [1, 0], [2, 0], [2, 4], [3, 0], [3, 2], [3, 4]], M:4 },
-      { t:"2:09", ts:129.94, ch:["FM9", "Em7", "D", "C", "Bm7", "Em", "Am", "D", "G"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [1, 6], [2, 0], [2, 4], [3, 0], [3, 4]], M:4 },
-      { t:"2:17", ts:137.54, ch:["CM7", "F#7-9", "B7", "Em", "Em", "Am", "D", "G"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [2, 4], [3, 0], [3, 4]], M:4 },
-      { t:"2:25", ts:145.18, ch:["CM7", "F#7-9", "B7", "N.C.", "Em", "Am", "D", "G"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [2, 4], [3, 0], [3, 4]], M:4 }
+    { name: "Aメロ", note: "キー Bm", lines: [
+      { t:"0:11", ts:11.808, ch:["Bm", "GM7", "Em7", "A"], pos:[[0, 0], [1, 0], [2, 0], [3, 0]], tt:[11.808, 13.713, 15.611, 17.521], M:4, B:[8, 8, 8, 8], sh:1 },
+      { t:"0:19", ts:19.423, ch:["Bm7", "GM7", "Bm7/E", "A"], pos:[[0, 0], [1, 0], [2, 0], [3, 0]], tt:[19.423, 21.327, 23.238, 25.136], M:4, B:[8, 8, 8, 8], sh:1 }
     ]},
-    { name: "歌3", lines: [
-      { t:"2:32", ts:152.78, ch:["CM7", "F#7-9", "B7", "Em", "Em", "Am", "D", "G"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [2, 4], [3, 0], [3, 4]], M:4 },
-      { t:"2:40", ts:160.4, ch:["CM7", "F#7-9", "B7sus4", "B7", "CM7", "B7", "Em7", "Dm7/G"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [2, 4], [3, 0], [3, 4]], M:4 },
-      { t:"2:48", ts:168.02, ch:["F#m7-5", "B7", "Em7", "D#m7", "Dm7", "C#m7-5", "CM7", "B7", "Em7", "A7/C#"], pos:[[0, 0], [0, 4], [1, 0], [1, 2], [1, 4], [1, 6], [2, 0], [2, 4], [3, 0], [3, 4]], M:4 },
-      { t:"2:55", ts:175.64, ch:["CM7", "B7", "N.C.", "N.C."], pos:[[0, 0], [1, 0], [1, 4], [2, 0]], M:4 },
-      { t:"3:01", ts:181.36, ch:["Am", "F", "Dm", "G6"], pos:[[0, 0], [1, 0], [2, 0], [3, 0]], M:4 },
-      { t:"3:08", ts:188.98, ch:["Am", "F", "Dm", "G6"], pos:[[0, 0], [1, 0], [2, 0], [3, 0]], M:4 },
-      { t:"3:16", ts:196.6, ch:["Am", "Am"], pos:[[0, 0], [1, 0]], M:2 }
+    { name: "Bメロ", note: "キー Bm", lines: [
+      { t:"0:27", ts:27.044, ch:["GM7", "A", "Bm7", "D", "Em7", "F#7(b13)", "Bm7(9)"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [2, 3], [3, 0]], tt:[27.044, 27.994, 28.948, 29.904, 30.846, 31.68, 32.76], M:4, B:[8, 8, 8, 8], sh:1 },
+      { t:"0:34", ts:34.66, ch:["GM7", "A", "Bm7", "Bm7/A", "G#m7-5", "GM7(9)", "F#m7", "E7"], pos:[[0, 0], [0, 4], [1, 0], [1, 2], [1, 4], [2, 0], [2, 4], [3, 0]], tt:[34.66, 35.611, 36.563, 37.039, 37.518, 38.469, 39.423, 40.372], M:4, B:[8, 8, 8, 8], sh:1 },
+      { t:"0:42", ts:42.282, ch:["Bm7", "Em7", "DM7/E", "E7"], pos:[[0, 0], [1, 0], [2, 0], [3, 0]], tt:[42.282, 44.189, 46.093, 48.0], M:4, B:[8, 8, 8, 8], sh:1 },
+      { t:"0:49", ts:49.897, ch:["GM7", "A", "F#m7", "Bm7", "Em7", "F#m7", "Bm", "C#7"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [2, 4], [3, 0], [3, 4]], tt:[49.897, 50.855, 51.804, 52.758, 53.707, 54.659, 55.608, 56.561], M:4, B:[8, 8, 8, 8], sh:1 }
+    ]},
+    { name: "サビ", note: "キー F♯m", lines: [
+      { t:"0:57", ts:57.514, ch:["F#m7", "Bm7", "E7", "AM7", "DM7", "G#7", "C#7", "F#m7"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [2, 4], [3, 0], [3, 4]], tt:[57.514, 58.471, 59.422, 60.374, 61.331, 62.281, 63.238, 64.187], M:4, B:[8, 8, 8, 8], sh:1 },
+      { t:"1:05", ts:65.141, ch:["F#m7", "Bm7", "E7", "AM7", "DM7", "G#7", "C#7sus4", "C#7"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [2, 4], [3, 0], [3, 4]], tt:[-1, 66.091, 67.043, 67.997, 68.951, 69.901, 70.852, 71.803], M:4, B:[8, 8, 8, 8], sh:1 },
+      { t:"1:12", ts:72.756, ch:["DM7", "C#7(b9)", "F#m7", "A7", "G#m7", "C#7", "F#m", "Faug", "A/E", "D#m7-5"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [2, 4], [3, 0], [3, 2], [3, 4], [3, 5]], tt:[72.756, 73.6, 74.663, 75.52, 76.564, 77.44, 78.472, 78.84, 79.32, 79.76], M:4, B:[8, 8, 8, 8], sh:1 },
+      { t:"1:20", ts:80.378, ch:["DM7", "C#7", "F#m7", "D#m7-5", "DM7", "C#m7", "N.C."], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[80.378, 81.33, 82.281, 83.12, 84.187, 86.086, 87.044], M:4, B:[8, 8, 8, 8], sh:1 }
+    ]},
+    { name: "間奏", note: "キー Bm", lines: [
+      { t:"1:27", ts:87.993, ch:["Bm7", "GM7", "Bm7/E", "A"], pos:[[0, 0], [1, 0], [2, 0], [3, 0]], tt:[87.993, 89.899, 91.804, 93.705], M:4, B:[8, 8, 8, 8], sh:1 },
+      { t:"1:35", ts:95.615, ch:["Bm", "GM7", "Em7", "A"], pos:[[0, 0], [1, 0], [2, 0], [3, 0]], tt:[95.615, 97.52, 99.423, 101.323], M:4, B:[8, 8, 8, 8], sh:1 }
+    ]},
+    { name: "Aメロ", note: "キー Bm", lines: [
+      { t:"1:43", ts:103.236, ch:["Bm", "GM7", "Em7", "A"], pos:[[0, 0], [0, 6], [2, 0], [2, 6]], tt:[103.236, 104.663, 107.04, 108.474], M:4, B:[8, 8, 8, 8], sh:1 },
+      { t:"1:50", ts:110.855, ch:["Bm", "GM7", "Em7", "A", "G#m7-5"], pos:[[0, 0], [0, 6], [2, 0], [2, 6], [3, 6]], tt:[110.855, 112.276, 114.661, 116.085, 117.994], M:4, B:[8, 8, 8, 8], sh:1 }
+    ]},
+    { name: "Bメロ", note: "キー Bm", lines: [
+      { t:"1:58", ts:118.473, ch:["GM7", "A", "Bm7", "D", "Em7", "F#7(b13)", "Bm7(9)"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [2, 4], [3, 0]], tt:[118.473, 119.422, 120.375, 121.329, 122.281, 123.232, 124.185], M:4, B:[8, 8, 8, 8], sh:1 },
+      { t:"2:06", ts:126.089, ch:["GM7", "A", "Bm7", "Bm7/A", "G#m7-5", "GM7", "F#m7", "E7", "D6", "C#m7"], pos:[[0, 0], [0, 4], [1, 0], [1, 2], [1, 4], [2, 0], [2, 4], [3, 0], [3, 4], [3, 6]], tt:[126.089, 127.038, 127.996, 128.476, 128.947, 129.899, 130.85, 131.8, 132.755, 133.232], M:4, B:[8, 8, 8, 8], sh:1 }
+    ]},
+    { name: "サビ", note: "キー F♯m", lines: [
+      { t:"2:13", ts:133.71, ch:["F#m7", "Aadd9/C#", "D6", "A", "DM7", "G#7", "C#7", "F#m7"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [2, 4], [3, 0], [3, 4]], tt:[133.71, 134.659, 135.612, 136.57, 137.518, 138.468, 139.422, 140.372], M:4, B:[8, 8, 8, 8], sh:1 },
+      { t:"2:21", ts:141.328, ch:["F#m7", "Bm7", "E7", "AM7", "DM7", "G#7", "C#7"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [2, 4], [3, 0]], tt:[-1, 142.281, 143.239, 144.184, 145.143, 146.091, 147.045], M:4, B:[8, 8, 8, 8], sh:1 },
+      { t:"2:28", ts:148.945, ch:["F#m7", "Bm7", "E7", "AM7", "DM7", "G#7", "C#7", "F#m7"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [2, 4], [3, 0], [3, 4]], tt:[148.945, 149.9, 150.854, 151.803, 152.756, 153.714, 154.662, 155.613], M:4, B:[8, 8, 8, 8], sh:1 },
+      { t:"2:36", ts:156.566, ch:["F#m7", "Bm7", "E7", "AM7", "DM7", "G#7", "C#7sus4", "C#7"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [2, 4], [3, 0], [3, 4]], tt:[-1, 157.517, 158.471, 159.425, 160.376, 161.325, 162.28, 163.236], M:4, B:[8, 8, 8, 8], sh:1 },
+      { t:"2:44", ts:164.186, ch:["DM7", "C#7(b9)", "F#m7", "A7", "G#m7-5", "C#7", "F#m", "Faug", "A/E", "D#m7-5"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [2, 4], [3, 0], [3, 2], [3, 4], [3, 5]], tt:[164.186, 165.04, 166.088, 167.043, 167.992, 168.946, 169.896, 170.373, 170.853, 171.08], M:4, B:[8, 8, 8, 8], sh:1 },
+      { t:"2:51", ts:171.805, ch:["DM7", "C#7", "F#m7", "D#m7-5", "DM7", "C#m7", "N.C."], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[171.805, 172.76, 173.708, 174.661, 175.613, 177.517, 178.471], M:4, B:[8, 8, 8, 8], sh:1 },
+      { t:"2:59", ts:179.421, ch:["N.C."], pos:[[0, 0]], tt:[-1], M:1, B:[8], sh:1 }
+    ]},
+    { name: "アウトロ", note: "キー Bm", lines: [
+      { t:"3:01", ts:181.322, ch:["Bm7", "GM7", "Bm7/E", "A"], pos:[[0, 0], [1, 0], [2, 0], [3, 0]], tt:[181.322, 183.229, 185.137, 187.035], M:4, B:[8, 8, 8, 8], sh:1 },
+      { t:"3:08", ts:188.945, ch:["Bm", "GM7", "Bm7/E", "A"], pos:[[0, 0], [1, 0], [2, 0], [3, 0]], tt:[188.945, 190.85, 192.754, 194.658], M:4, B:[8, 8, 8, 8], sh:1 },
+      { t:"3:16", ts:196.565, ch:["Bm7", "N.C."], pos:[[0, 0], [2, 0]], tt:[196.565, 200.376], M:4, B:[8, 8, 8, 8], sh:1 }
     ]}
   ]};
 
@@ -572,7 +588,7 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
   const PC = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
   const QUAL = {
     "": [0,4,7], "m": [0,3,7], "7": [0,4,7,10], "M7": [0,4,7,11], "M9": [0,4,7,11,14],
-    "m7": [0,3,7,10], "m7-5": [0,3,6,10], "m9": [0,3,7,10,14], "dim7": [0,3,6,9], "dim": [0,3,6],
+    "m7": [0,3,7,10], "m7-5": [0,3,6,10], "7(b13)": [0, 4, 7, 10, 20], "7(b9)": [0, 4, 7, 10, 13], "M7(9)": [0, 4, 7, 11, 14], "m7(9)": [0, 3, 7, 10, 14], "m9": [0,3,7,10,14], "dim7": [0,3,6,9], "dim": [0,3,6],
     "aug": [0,4,8], "aug7": [0,4,8,10], "9": [0,4,7,10,14], "7-9": [0,4,7,10,13],
     "7+9": [0,4,7,10,15], "mM7": [0,3,7,11], "m6": [0,3,7,9], "6": [0,4,7,9],
     "add9": [0,4,7,14], "sus4": [0,5,7], "7sus4": [0,5,7,10], "sus2": [0,2,7], "madd9": [0,3,7,14], "69": [0,4,7,9,14], "m7sus4": [0,5,7,10],
@@ -607,7 +623,7 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
     const c = parseChord(sym);
     if (!c) return null;
     const rootPc = (c.rootPc + trn + 120) % 12, bassPc = (c.bassPc + trn + 120) % 12;
-    return { rootPc, bassPc, rh: c.iv.map(i => 60 + rootPc + i), sharpish: c.sharpish };
+    return { rootPc, bassPc, rh: c.iv.map(i => { let m = 60 + rootPc + i; while (m > 84) m -= 12; return m; }), sharpish: c.sharpish };
   }
 
   /* ===== timeline: chart timestamps ===== */
@@ -676,18 +692,25 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
     return s + "</svg>";
   }
   const BEAT8 = ["1","1+","2","2+","3","3+","4","4+"];
-  const beatLabel = (slot, sub) => sub === 8 ? BEAT8[slot] : String(slot + 1);
+  const beatLabel = (slot, sub) => sub === 8 || SONG.eighths ? BEAT8[slot] : String(slot + 1);
 
+  let curSh = false, curT = null, curFrac = null, curAlt = null;   // set per chord cell while rendering
   /* ===== render ===== */
   const $ = id => document.getElementById(id);
+  function altTag() {
+    if (!curAlt) return "";
+    const a = curAlt, txt = (a.i ? "なし" : a.s ? displaySym(a.s, tr) : "") + (a.d ? "→" + a.d.map(s => displaySym(s, tr)).join("→") : "");
+    const play = a.s || (a.d && a.d[0]) || "";
+    return `<span class="alt"${play ? ` data-sym="${play}"` : ""} title="ChordTube の案${a.i ? "（ChordTube にはないコード。時刻は推定）" : ""}${play ? "・ピアノ音オンでタップすると鳴る" : ""}">CT ${txt}</span>`;
+  }
   function chordCell(sym, slot, sub, leftPct, widthPct) {
-    const posStyle = `style="left:${leftPct.toFixed(3)}%;width:${widthPct.toFixed(3)}%;--w:${widthPct.toFixed(1)}"`;
-    if (sym === "N.C.") return `<div class="cc nc" ${posStyle}><span>N.C.</span><small>休み</small></div>`;
+    const posStyle = `style="left:${leftPct.toFixed(3)}%;width:${widthPct.toFixed(3)}%;--w:${widthPct.toFixed(1)}" data-frac="${curFrac}"${curT == null ? "" : curT < 0 ? ` data-rep="1"` : ` data-t="${curT}"`}`;
+    if (sym === "N.C.") return `<div class="cc nc" ${posStyle}><span>N.C. ${altTag()}</span><small>休み</small></div>`;
     const v = voicing(sym, tr);
-    const sh = v.sharpish && tr === 0;
+    const sh = (v.sharpish || curSh) && tr === 0;
     if (bassMode) {
       return `<div class="cc" ${posStyle}>
-        <div class="top"><span class="symmini">${displaySym(sym, tr)}</span><span class="beat">${beatLabel(slot, sub)}</span></div>
+        <div class="top"><span class="symmini">${displaySym(sym, tr)}</span><span class="beat">${beatLabel(slot, sub)}</span>${altTag()}</div>
         <div class="bassnote">${nameOf(v.bassPc, sh)}</div>
         ${kbdBass(v.bassPc, sh)}
       </div>`;
@@ -696,15 +719,15 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
     v.rh.forEach(m => { if (!marks.has(m)) marks.set(m, "ch"); });
     marks.set(60 + v.bassPc, "rt");
     return `<div class="cc" ${posStyle}>
-      <div class="top"><span class="sym">${displaySym(sym, tr)}</span><span class="beat">${beatLabel(slot, sub)}</span></div>
+      <div class="top"><span class="sym">${displaySym(sym, tr)}</span><span class="beat">${beatLabel(slot, sub)}</span>${altTag()}</div>
       ${kbd(marks)}
       <div class="hands">左手 <b>${nameOf(v.bassPc, sh)}</b> ｜ ${v.rh.map(x => nameOf(x, sh)).join("·")}</div>
     </div>`;
   }
   function trLabels() {
-    const shown = tr - BASE, asWritten = tr === 0 && BASE !== 0;
-    $("keyLabel").innerHTML = shown === 0 ? "キー <b>Bm（実音）</b>" : asWritten ? "キー <b>譜面どおり（実音" + (shown > 0 ? "+" : "") + shown + "）</b>" : "キー <b>" + FLAT[(11 + shown + 120) % 12] + "m（実音" + (shown > 0 ? "+" : "") + shown + "）</b>";
-    $("trVal").innerHTML = (shown > 0 ? "+" + shown : shown === 0 ? "±0" : shown) + `<small>${shown === 0 ? "原曲キー" : asWritten ? "譜面どおり" : "移調中"}</small>`;
+    const shown = tr - BASE;
+    $("keyLabel").innerHTML = shown === 0 ? "キー <b>Bm→F♯m（転調）</b>" : "キー <b>原曲" + (shown > 0 ? "+" : "") + shown + "</b>";
+    $("trVal").innerHTML = (shown > 0 ? "+" + shown : shown === 0 ? "±0" : shown) + `<small>${shown === 0 ? "原曲キー" : "移調中"}</small>`;
   }
   function render() {
     trLabels();
@@ -713,18 +736,27 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
       <h2 class="sec t-title">${sec.name}${sec.note ? `<small>${sec.note}</small>` : ""}</h2>
       ${sec.lines.map((ln, li) => {
         const k = si + "-" + li, R = rhythmOf(k), chs = chordsOf(k);
+        const nIn = m => Math.max(1, chs.filter((_, ci) => R.pos[ci][0] === m).length);
         const meas = R.subs.map((sub, m) => {
           const inM = chs.map((sym, ci) => ({ sym, ci, p: R.pos[ci] }))
             .filter(c => c.p[0] === m).sort((a, b) => a.p[1] - b.p[1]);
+          const nk = inM.length, gap = nk ? inM[0].p[1] / sub : 0;
+          const nat = inM.map((c, i) => ((i + 1 < nk ? inM[i + 1].p[1] : sub) - c.p[1]) / sub);
+          const adj = nat.map(w => Math.max(w, 1 / nk));
+          const scale = 1 / (gap + adj.reduce((a, b) => a + b, 0)), moved = adj.some((w, i) => w !== nat[i]);
+          let left = gap * scale;
           const cells = inM.map((c, i) => {
-            const start = c.p[1] / sub;
-            const end = (i + 1 < inM.length ? inM[i + 1].p[1] : sub) / sub;
-            return chordCell(c.sym, c.p[1], sub, start * 100, (end - start) * 100);
+            const w = adj[i] * scale;
+            curSh = !!ln.sh; curT = ln.tt ? ln.tt[c.ci] : null; curFrac = c.p[1] / sub; curAlt = ln.al ? ln.al[c.ci] : null;
+            const cell = chordCell(c.sym, c.p[1], sub, left * 100, w * 100);
+            left += w;
+            return cell;
           }).join("");
-          let bl = ""; for (let k = 2; k < sub; k += 2) bl += `<i class="bl" style="left:${(k / sub * 100).toFixed(3)}%"></i>`;
-          return `<div class="meas${cells ? "" : " empty"}">${bl}${cells}</div>`;
-        }).join("");
-        return `<div class="line">
+          let bl = ""; if (!moved) for (let k = 2; k < sub; k += 2) bl += `<i class="bl" style="left:${(k / sub * 100).toFixed(3)}%"></i>`;
+          return `<div class="meas${cells ? "" : " empty"}${(m ^ 1) < R.subs.length ? "" : " lone"}" style="--mg:${nIn(m)}">${bl}${cells}</div>`;
+        }).reduce((rows, b, m) => (m % 2 ? rows[rows.length - 1].push(b) : rows.push([b]), rows), [])
+          .map(p => `<div class="mpair">${p.join("")}</div>`).join("");
+        return `<div class="line" data-ts="${lnT(ln)}">
           <div class="lrow"><span class="t">${ln.t}</span><div class="mrow">${meas}</div></div>
         </div>`;
       }).join("")}`).join("");
@@ -967,7 +999,7 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
     try { localStorage.setItem(NS + "-sync-offset", String(syncOffset)); } catch (_) {}
   });
   window.addEventListener("resize", buildAnchors);
-  window.__sheet = { get yt() { return yt; }, get anchors() { return anchors; }, startSync, stopSync, songY };
+  window.__sheet = { get yt() { return yt; }, get anchors() { return anchors; }, get syncOffset() { return syncOffset; }, startSync, stopSync, songY };
 
   /* ===== self-test ===== */
   (function () {
@@ -975,7 +1007,7 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
     const all = new Set();
     let count = 0;
     allLines.forEach(r => r.ln.ch.forEach(s => { all.add(s); count++; }));
-    if (count !== 170) { console.error("SHEET SELFTEST count FAIL", count); fail++; }
+    if (count !== 165) { console.error("SHEET SELFTEST count FAIL", count); fail++; }
     all.forEach(s => { if (s !== "N.C.") try { parseChord(s); } catch (e) { console.error("SHEET SELFTEST FAIL", s); fail++; } });
     allLines.forEach(r => {
       const k = r.si + "-" + r.li, R = RHYTHM[k];
@@ -1009,7 +1041,7 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
     "dim": [0,3,6], "dim7": [0,3,6,9], "m7-5": [0,3,6,10], "m7b5": [0,3,6,10],
     "aug": [0,4,8], "aug7": [0,4,8,10], "7+5": [0,4,8,10], "7-5": [0,4,6,10],
     "7-9": [0,4,7,10,13], "7b9": [0,4,7,10,13], "7+9": [0,4,7,10,15], "7#9": [0,4,7,10,15],
-    "11": [0,4,7,10,14,17], "13": [0,4,7,10,14,21], "M7-5": [0,4,6,11]
+    "11": [0,4,7,10,14,17], "13": [0,4,7,10,14,21], "M7-5": [0,4,6,11], "": [0, 4, 7], "6": [0, 4, 7, 9], "7": [0, 4, 7, 10], "7b13": [0, 4, 7, 10, 20], "7b9": [0, 4, 7, 10, 13], "7sus4": [0, 5, 7, 10], "M7": [0, 4, 7, 11], "M79": [0, 4, 7, 11, 14], "add9": [0, 4, 7, 14], "aug": [0, 4, 8], "m": [0, 3, 7], "m7": [0, 3, 7, 10], "m79": [0, 3, 7, 10, 14], "m7-5": [0, 3, 6, 10]
   };
   var QKEYS = Object.keys(QUAL).sort(function (a, b) { return b.length - a.length; });
   function rootPc(s) {
@@ -1065,16 +1097,17 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
     }
     voices = [];
   }
-  function playNotes(notes) {
+  function playNotes(notes, when) {
     var c = audio();
     if (!c || !notes || !notes.length) return;
-    var now = c.currentTime;
+    var now = when != null ? when : c.currentTime;
     damp(now, false);
     notes.forEach(function (midi, idx) {
       var f = 440 * Math.pow(2, (midi - 69) / 12);
       var t0 = now + 0.008 * idx;
       var g = c.createGain();
       var vel = idx === 0 ? 0.30 : 0.22;
+      g.gain.setValueAtTime(0, c.currentTime);   // silent until it starts, even if a later damp drops its events
       g.gain.setValueAtTime(0.0001, t0);
       g.gain.linearRampToValueAtTime(vel, t0 + 0.006);
       g.gain.setTargetAtTime(0.0001, t0 + 0.03, 0.45);
@@ -1106,25 +1139,26 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
     var rows = [];
     lines.forEach(function (l) {
       var tl = l.querySelector(".t");
-      var t = tl ? tSec(tl.textContent) : null;
+      var t = l.dataset.ts ? parseFloat(l.dataset.ts) : tl ? tSec(tl.textContent) : null;
       if (t === null) return;
       var meas = [].slice.call(l.querySelectorAll(".meas"));
       var chords = [];
       meas.forEach(function (mel, bi) {
         [].slice.call(mel.querySelectorAll(".cc")).forEach(function (cc) {
           var sym = cc.querySelector(".sym");
-          if (!sym) return;
-          chords.push({ bar: bi, frac: (parseFloat(cc.style.left) || 0) / 100, el: sym });
+          if (!sym || cc.dataset.rep) return;
+          chords.push({ bar: bi, frac: cc.dataset.frac != null ? parseFloat(cc.dataset.frac) : (parseFloat(cc.style.left) || 0) / 100, el: sym, t: cc.dataset.t ? parseFloat(cc.dataset.t) : null });
         });
       });
       rows.push({ t: t, M: Math.max(1, meas.length), chords: chords });
     });
     var out = [];
     for (var i = 0; i < rows.length; i++) {
-      var dur = i + 1 < rows.length ? rows[i + 1].t - rows[i].t : rows[i].M * 2;
+      var an = window.__sheet ? window.__sheet.anchors : [];
+      var dur = i + 1 < rows.length ? rows[i + 1].t - rows[i].t : an.length ? an[an.length - 1].t - rows[i].t : rows[i].M * 2;
       var barDur = dur / rows[i].M;
       rows[i].chords.forEach(function (ch) {
-        out.push({ t: rows[i].t + (ch.bar + ch.frac) * barDur, el: ch.el });
+        out.push({ t: ch.t != null ? ch.t : rows[i].t + (ch.bar + ch.frac) * barDur, el: ch.el });
       });
     }
     out.sort(function (a, b) { return a.t - b.t; });
@@ -1132,38 +1166,72 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
   }
   new MutationObserver(function () { dirty = true; }).observe(document.body, { childList: true, subtree: true });
 
-  /* ---- playback follower ---- */
-  var on = false, timer = null, lastIdx = -1;
+  /* ---- playback follower (as ChordTube does it): the video time from the player's infoDelivery messages carried
+     forward with performance.now(), and each chord scheduled ahead on the AudioContext clock at the moment it is heard
+     (getOutputTimestamp, so the output latency is taken off). The sheet's ずれ（秒） applies here too. ---- */
+  var on = false, raf = 0, next = -1, lastEst = null, lastWall = 0, holdUntil = 0;
+  var reports = [], h = null, anchorWall = -Infinity, prevRaw = NaN, prevWall = 0, prevRate = 1;
   function player() {
     try {
       if (window.YT && YT.get) { var p = YT.get("ytplayer"); if (p && p.getCurrentTime) return p; }
     } catch (e) {}
     return null;
   }
-  function tick() {
-    var p = player();
-    if (!p) return;
-    var st;
-    try { st = p.getPlayerState(); } catch (e) { return; }
-    if (st !== 1) { if (lastIdx !== -1 && ctx) damp(ctx.currentTime, true); lastIdx = -1; return; }
+  window.addEventListener("message", function (e) {
+    var p = player(), f = p && p.getIframe ? p.getIframe() : null;
+    if (!f || e.source !== f.contentWindow) return;
+    var d = e.data;
+    if (typeof d === "string") { try { d = JSON.parse(d); } catch (_) { return; } }
+    if (d && d.event === "infoDelivery" && d.info && typeof d.info.currentTime === "number") h = { reported: d.info.currentTime, at: performance.now() };
+  });
+  function videoTime(now, raw, playing, rate) {
+    var jumped = !(Math.abs(raw - (prevRaw + (now - prevWall) / 1000 * (playing ? rate : 0))) <= 0.5);
+    prevRaw = raw; prevWall = now;
+    if (!playing || rate !== prevRate || jumped) { reports = []; anchorWall = now; prevRate = rate; return raw; }
+    if (h && h.at > anchorWall && h !== reports[reports.length - 1] && Math.abs(h.reported - raw) <= 1) {
+      reports.push(h);
+      reports = reports.filter(function (r) { return now - r.at <= 2000; });
+    }
+    if (!reports.length) return raw;
+    var at = Math.min(now, reports[reports.length - 1].at + 500), best = -Infinity;
+    reports.forEach(function (r) { best = Math.max(best, r.reported + (at - r.at) / 1000 * rate); });
+    return best;
+  }
+  function ctxTimeAt(c, wall) {   // the AudioContext time that is heard at performance time `wall`
+    var ts = c.getOutputTimestamp ? c.getOutputTimestamp() : null;
+    if (ts && ts.contextTime !== undefined && ts.performanceTime && Math.abs(wall - ts.performanceTime) < 1000)
+      return ts.contextTime + (wall - ts.performanceTime) / 1000;
+    return c.currentTime - (c.outputLatency || c.baseLatency || 0) + (wall - performance.now()) / 1000;
+  }
+  function sheetOffset() { return (window.__sheet && window.__sheet.syncOffset) || 0; }
+  function loop() {
+    raf = requestAnimationFrame(loop);
+    var p = player(), c = ctx;
+    if (!p || !c) return;
+    var st, raw, rate;
+    try { st = p.getPlayerState(); raw = p.getCurrentTime(); rate = (p.getPlaybackRate && p.getPlaybackRate()) || 1; } catch (e) { return; }
+    var now = performance.now(), playing = st === 1;
+    var est = videoTime(now, raw, playing, rate) - sheetOffset();
+    if (!playing) { if (next !== -1) { damp(c.currentTime, true); next = -1; } lastEst = null; return; }
     if (dirty || !table) build();
-    if (!table.length) return;
-    var cur;
-    try { cur = p.getCurrentTime(); } catch (e) { return; }
-    cur += 0.06;
-    var lo = 0, hi = table.length - 1, idx = -1;
-    while (lo <= hi) { var mid = (lo + hi) >> 1; if (table[mid].t <= cur) { idx = mid; lo = mid + 1; } else hi = mid - 1; }
-    if (idx !== lastIdx) {
-      lastIdx = idx;
-      if (idx >= 0 && cur - table[idx].t < 4) playSym(table[idx].el.textContent);
+    var seek = lastEst === null || Math.abs(est - (lastEst + (now - lastWall) / 1000 * rate)) > 0.25 || c.state !== "running";
+    lastEst = est; lastWall = now;
+    if (seek) { damp(c.currentTime, true); holdUntil = now + 200; next = -1; if (c.state !== "running") c.resume(); }
+    if (now < holdUntil) return;
+    if (next < 0) { next = 0; while (next < table.length && table[next].t < est) next++; }
+    while (next < table.length) {
+      var when = ctxTimeAt(c, now + (table[next].t - est) / rate * 1000);
+      if (when - c.currentTime > 0.15) break;
+      if (when >= c.currentTime) playNotes(parseSym(table[next].el.textContent), when);
+      next++;
     }
   }
   function setOn(v) {
     on = v;
     fab.classList.toggle("on", v); fab.setAttribute("aria-pressed", String(v));
     try { localStorage.setItem("pcs-piano", v ? "1" : "0"); } catch (e) {}
-    if (v) { audio(); lastIdx = -1; if (!timer) timer = setInterval(tick, 100); }
-    else { if (timer) { clearInterval(timer); timer = null; } if (ctx) damp(ctx.currentTime, true); }
+    if (v) { audio(); next = -1; lastEst = null; if (!raf) raf = requestAnimationFrame(loop); }
+    else { cancelAnimationFrame(raf); raf = 0; if (ctx) damp(ctx.currentTime, true); }
   }
 
   /* ---- UI ---- */
@@ -1194,6 +1262,8 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
   place();
   document.addEventListener("click", function (ev) {
     if (!on) return;
+    var alt = ev.target && ev.target.closest ? ev.target.closest(".alt") : null;
+    if (alt) { if (alt.dataset.sym) playSym(alt.dataset.sym); return; }
     var cc = ev.target && ev.target.closest ? ev.target.closest(".cc") : null;
     if (!cc) return;
     var sym = cc.querySelector(".sym");

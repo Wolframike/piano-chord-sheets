@@ -378,7 +378,9 @@ h2.sec small { color: var(--text-2); font-size: 13px; font-weight: 400; }
 .t.seek { cursor: pointer; }
 .t.seek:hover, .line.now .t { color: var(--text); }
 .mrow { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: var(--s2); }
-.meas { position: relative; flex: 0 0 calc(50% - var(--s2)); min-width: calc(var(--s9) * 3); height: calc(var(--s9) + var(--s4)); border-left: 2px solid var(--border-input); }
+.mpair { flex: 0 0 100%; display: flex; flex-wrap: wrap; gap: var(--s2); min-width: 0; }
+@media (min-width: 768px) { .meas.lone { flex: 0 0 calc(50% - var(--s1)); } }
+.meas { position: relative; flex: var(--mg, 1) 1 0; min-width: max(calc(var(--s9) * 3), calc(var(--mg, 1) * 160px)); height: calc(var(--s9) + var(--s4)); border-left: 2px solid var(--border-input); }
 .meas .bl { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--border); }
 .meas.empty::after { content: "（のばす）"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--text-2); font-size: 12px; }
 .cc { position: absolute; top: var(--s1); bottom: var(--s1); padding: 0 var(--s1) 0 var(--s2); overflow: hidden; }
@@ -718,10 +720,11 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
   const BEAT8 = ["1","1+","2","2+","3","3+","4","4+"];
   const beatLabel = (slot, sub) => sub === 8 ? BEAT8[slot] : String(slot + 1);
 
+  let curSh = false, curT = null, curFrac = null, curAlt = null;   // set per chord cell while rendering
   /* ===== render ===== */
   const $ = id => document.getElementById(id);
   function chordCell(sym, slot, sub, leftPct, widthPct) {
-    const posStyle = `style="left:${leftPct.toFixed(3)}%;width:${widthPct.toFixed(3)}%;--w:${widthPct.toFixed(1)}"`;
+    const posStyle = `style="left:${leftPct.toFixed(3)}%;width:${widthPct.toFixed(3)}%;--w:${widthPct.toFixed(1)}" data-frac="${curFrac}"${curT == null ? "" : curT < 0 ? ` data-rep="1"` : ` data-t="${curT}"`}`;
     if (sym === "N.C.") return `<div class="cc nc" ${posStyle}><span>N.C.</span><small>休み</small></div>`;
     const v = voicing(sym, tr);
     const sh = v.sharpish && tr === 0;
@@ -753,18 +756,27 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
       <h2 class="sec t-title">${sec.name}${sec.note ? `<small>${sec.note}</small>` : ""}</h2>
       ${sec.lines.map((ln, li) => {
         const k = si + "-" + li, R = rhythmOf(k), chs = chordsOf(k);
+        const nIn = m => Math.max(1, chs.filter((_, ci) => R.pos[ci][0] === m).length);
         const meas = R.subs.map((sub, m) => {
           const inM = chs.map((sym, ci) => ({ sym, ci, p: R.pos[ci] }))
             .filter(c => c.p[0] === m).sort((a, b) => a.p[1] - b.p[1]);
+          const nk = inM.length, gap = nk ? inM[0].p[1] / sub : 0;
+          const nat = inM.map((c, i) => ((i + 1 < nk ? inM[i + 1].p[1] : sub) - c.p[1]) / sub);
+          const adj = nat.map(w => Math.max(w, 1 / nk));
+          const scale = 1 / (gap + adj.reduce((a, b) => a + b, 0)), moved = adj.some((w, i) => w !== nat[i]);
+          let left = gap * scale;
           const cells = inM.map((c, i) => {
-            const start = c.p[1] / sub;
-            const end = (i + 1 < inM.length ? inM[i + 1].p[1] : sub) / sub;
-            return chordCell(c.sym, c.p[1], sub, start * 100, (end - start) * 100);
+            const w = adj[i] * scale;
+            curSh = !!ln.sh; curT = ln.tt ? ln.tt[c.ci] : null; curFrac = c.p[1] / sub; curAlt = ln.al ? ln.al[c.ci] : null;
+            const cell = chordCell(c.sym, c.p[1], sub, left * 100, w * 100);
+            left += w;
+            return cell;
           }).join("");
-          let bl = ""; for (let k = 2; k < sub; k += 2) bl += `<i class="bl" style="left:${(k / sub * 100).toFixed(3)}%"></i>`;
-          return `<div class="meas${cells ? "" : " empty"}">${bl}${cells}</div>`;
-        }).join("");
-        return `<div class="line">
+          let bl = ""; if (!moved) for (let k = 2; k < sub; k += 2) bl += `<i class="bl" style="left:${(k / sub * 100).toFixed(3)}%"></i>`;
+          return `<div class="meas${cells ? "" : " empty"}${(m ^ 1) < R.subs.length ? "" : " lone"}" style="--mg:${nIn(m)}">${bl}${cells}</div>`;
+        }).reduce((rows, b, m) => (m % 2 ? rows[rows.length - 1].push(b) : rows.push([b]), rows), [])
+          .map(p => `<div class="mpair">${p.join("")}</div>`).join("");
+        return `<div class="line" data-ts="${lnT(ln)}">
           <div class="lrow"><span class="t">${ln.t}</span><div class="mrow">${meas}</div></div>
         </div>`;
       }).join("")}`).join("");
@@ -1007,7 +1019,7 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
     try { localStorage.setItem(NS + "-sync-offset", String(syncOffset)); } catch (_) {}
   });
   window.addEventListener("resize", buildAnchors);
-  window.__sheet = { get yt() { return yt; }, get anchors() { return anchors; }, startSync, stopSync, songY };
+  window.__sheet = { get yt() { return yt; }, get anchors() { return anchors; }, get syncOffset() { return syncOffset; }, startSync, stopSync, songY };
 
   /* ===== self-test ===== */
   (function () {
@@ -1105,16 +1117,17 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
     }
     voices = [];
   }
-  function playNotes(notes) {
+  function playNotes(notes, when) {
     var c = audio();
     if (!c || !notes || !notes.length) return;
-    var now = c.currentTime;
+    var now = when != null ? when : c.currentTime;
     damp(now, false);
     notes.forEach(function (midi, idx) {
       var f = 440 * Math.pow(2, (midi - 69) / 12);
       var t0 = now + 0.008 * idx;
       var g = c.createGain();
       var vel = idx === 0 ? 0.30 : 0.22;
+      g.gain.setValueAtTime(0, c.currentTime);   // silent until it starts, even if a later damp drops its events
       g.gain.setValueAtTime(0.0001, t0);
       g.gain.linearRampToValueAtTime(vel, t0 + 0.006);
       g.gain.setTargetAtTime(0.0001, t0 + 0.03, 0.45);
@@ -1146,25 +1159,26 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
     var rows = [];
     lines.forEach(function (l) {
       var tl = l.querySelector(".t");
-      var t = tl ? tSec(tl.textContent) : null;
+      var t = l.dataset.ts ? parseFloat(l.dataset.ts) : tl ? tSec(tl.textContent) : null;
       if (t === null) return;
       var meas = [].slice.call(l.querySelectorAll(".meas"));
       var chords = [];
       meas.forEach(function (mel, bi) {
         [].slice.call(mel.querySelectorAll(".cc")).forEach(function (cc) {
           var sym = cc.querySelector(".sym");
-          if (!sym) return;
-          chords.push({ bar: bi, frac: (parseFloat(cc.style.left) || 0) / 100, el: sym });
+          if (!sym || cc.dataset.rep) return;
+          chords.push({ bar: bi, frac: cc.dataset.frac != null ? parseFloat(cc.dataset.frac) : (parseFloat(cc.style.left) || 0) / 100, el: sym, t: cc.dataset.t ? parseFloat(cc.dataset.t) : null });
         });
       });
       rows.push({ t: t, M: Math.max(1, meas.length), chords: chords });
     });
     var out = [];
     for (var i = 0; i < rows.length; i++) {
-      var dur = i + 1 < rows.length ? rows[i + 1].t - rows[i].t : rows[i].M * 2;
+      var an = window.__sheet ? window.__sheet.anchors : [];
+      var dur = i + 1 < rows.length ? rows[i + 1].t - rows[i].t : an.length ? an[an.length - 1].t - rows[i].t : rows[i].M * 2;
       var barDur = dur / rows[i].M;
       rows[i].chords.forEach(function (ch) {
-        out.push({ t: rows[i].t + (ch.bar + ch.frac) * barDur, el: ch.el });
+        out.push({ t: ch.t != null ? ch.t : rows[i].t + (ch.bar + ch.frac) * barDur, el: ch.el });
       });
     }
     out.sort(function (a, b) { return a.t - b.t; });
@@ -1172,38 +1186,72 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
   }
   new MutationObserver(function () { dirty = true; }).observe(document.body, { childList: true, subtree: true });
 
-  /* ---- playback follower ---- */
-  var on = false, timer = null, lastIdx = -1;
+  /* ---- playback follower (as ChordTube does it): the video time from the player's infoDelivery messages carried
+     forward with performance.now(), and each chord scheduled ahead on the AudioContext clock at the moment it is heard
+     (getOutputTimestamp, so the output latency is taken off). The sheet's ずれ（秒） applies here too. ---- */
+  var on = false, raf = 0, next = -1, lastEst = null, lastWall = 0, holdUntil = 0;
+  var reports = [], h = null, anchorWall = -Infinity, prevRaw = NaN, prevWall = 0, prevRate = 1;
   function player() {
     try {
       if (window.YT && YT.get) { var p = YT.get("ytplayer"); if (p && p.getCurrentTime) return p; }
     } catch (e) {}
     return null;
   }
-  function tick() {
-    var p = player();
-    if (!p) return;
-    var st;
-    try { st = p.getPlayerState(); } catch (e) { return; }
-    if (st !== 1) { if (lastIdx !== -1 && ctx) damp(ctx.currentTime, true); lastIdx = -1; return; }
+  window.addEventListener("message", function (e) {
+    var p = player(), f = p && p.getIframe ? p.getIframe() : null;
+    if (!f || e.source !== f.contentWindow) return;
+    var d = e.data;
+    if (typeof d === "string") { try { d = JSON.parse(d); } catch (_) { return; } }
+    if (d && d.event === "infoDelivery" && d.info && typeof d.info.currentTime === "number") h = { reported: d.info.currentTime, at: performance.now() };
+  });
+  function videoTime(now, raw, playing, rate) {
+    var jumped = !(Math.abs(raw - (prevRaw + (now - prevWall) / 1000 * (playing ? rate : 0))) <= 0.5);
+    prevRaw = raw; prevWall = now;
+    if (!playing || rate !== prevRate || jumped) { reports = []; anchorWall = now; prevRate = rate; return raw; }
+    if (h && h.at > anchorWall && h !== reports[reports.length - 1] && Math.abs(h.reported - raw) <= 1) {
+      reports.push(h);
+      reports = reports.filter(function (r) { return now - r.at <= 2000; });
+    }
+    if (!reports.length) return raw;
+    var at = Math.min(now, reports[reports.length - 1].at + 500), best = -Infinity;
+    reports.forEach(function (r) { best = Math.max(best, r.reported + (at - r.at) / 1000 * rate); });
+    return best;
+  }
+  function ctxTimeAt(c, wall) {   // the AudioContext time that is heard at performance time `wall`
+    var ts = c.getOutputTimestamp ? c.getOutputTimestamp() : null;
+    if (ts && ts.contextTime !== undefined && ts.performanceTime && Math.abs(wall - ts.performanceTime) < 1000)
+      return ts.contextTime + (wall - ts.performanceTime) / 1000;
+    return c.currentTime - (c.outputLatency || c.baseLatency || 0) + (wall - performance.now()) / 1000;
+  }
+  function sheetOffset() { return (window.__sheet && window.__sheet.syncOffset) || 0; }
+  function loop() {
+    raf = requestAnimationFrame(loop);
+    var p = player(), c = ctx;
+    if (!p || !c) return;
+    var st, raw, rate;
+    try { st = p.getPlayerState(); raw = p.getCurrentTime(); rate = (p.getPlaybackRate && p.getPlaybackRate()) || 1; } catch (e) { return; }
+    var now = performance.now(), playing = st === 1;
+    var est = videoTime(now, raw, playing, rate) - sheetOffset();
+    if (!playing) { if (next !== -1) { damp(c.currentTime, true); next = -1; } lastEst = null; return; }
     if (dirty || !table) build();
-    if (!table.length) return;
-    var cur;
-    try { cur = p.getCurrentTime(); } catch (e) { return; }
-    cur += 0.06;
-    var lo = 0, hi = table.length - 1, idx = -1;
-    while (lo <= hi) { var mid = (lo + hi) >> 1; if (table[mid].t <= cur) { idx = mid; lo = mid + 1; } else hi = mid - 1; }
-    if (idx !== lastIdx) {
-      lastIdx = idx;
-      if (idx >= 0 && cur - table[idx].t < 4) playSym(table[idx].el.textContent);
+    var seek = lastEst === null || Math.abs(est - (lastEst + (now - lastWall) / 1000 * rate)) > 0.25 || c.state !== "running";
+    lastEst = est; lastWall = now;
+    if (seek) { damp(c.currentTime, true); holdUntil = now + 200; next = -1; if (c.state !== "running") c.resume(); }
+    if (now < holdUntil) return;
+    if (next < 0) { next = 0; while (next < table.length && table[next].t < est) next++; }
+    while (next < table.length) {
+      var when = ctxTimeAt(c, now + (table[next].t - est) / rate * 1000);
+      if (when - c.currentTime > 0.15) break;
+      if (when >= c.currentTime) playNotes(parseSym(table[next].el.textContent), when);
+      next++;
     }
   }
   function setOn(v) {
     on = v;
     fab.classList.toggle("on", v); fab.setAttribute("aria-pressed", String(v));
     try { localStorage.setItem("pcs-piano", v ? "1" : "0"); } catch (e) {}
-    if (v) { audio(); lastIdx = -1; if (!timer) timer = setInterval(tick, 100); }
-    else { if (timer) { clearInterval(timer); timer = null; } if (ctx) damp(ctx.currentTime, true); }
+    if (v) { audio(); next = -1; lastEst = null; if (!raf) raf = requestAnimationFrame(loop); }
+    else { cancelAnimationFrame(raf); raf = 0; if (ctx) damp(ctx.currentTime, true); }
   }
 
   /* ---- UI ---- */
