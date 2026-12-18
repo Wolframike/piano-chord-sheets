@@ -451,15 +451,15 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
   h2.sec { break-after: avoid; }
 }
 
-/* ---- このページ（ライブの Dメロ）: 値は var(--…) と、サイトの鍵盤の実物の色だけ ---- */
-:root { --kb-white: #ffffff; --kb-black: #1f1f1f; --kb-label: #666666; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --kb-white: #dcdcdc; --kb-label: #4d4d4d; } }
-:root[data-theme="dark"] { --kb-white: #dcdcdc; --kb-label: #4d4d4d; }
-.live-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin-top: var(--s4); }
-.live-tools .time { white-space: nowrap; color: var(--text-2); }
-.roll-wrap { margin-top: var(--s4); overflow-x: auto; }
-.roll-wrap canvas { display: block; width: 100%; min-width: 720px; cursor: pointer; }
-.roll-note { margin-top: var(--s2); color: var(--text-2); }
+/* ---- このページ（ライブの Dメロ）: 値は var(--…) だけ。落ちてくる音符は midi-piano.html と同じ描き方 ---- */
+.live-controls { margin-top: var(--s4); }
+.seek-group { flex: 1 1 280px; display: flex; align-items: center; gap: var(--s3); min-width: 0; }
+.time { white-space: nowrap; }
+.range-short { width: var(--s9); }
+.video-link { margin-left: auto; }
+.stage { position: relative; margin-top: var(--s3); height: clamp(320px, 64vh, 620px); }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage-note { margin-top: var(--s2); color: var(--text-2); }
 </style>
 <script>try { const t = localStorage.getItem("pcs-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) { /* ignore */ }</script>
 </head>
@@ -476,43 +476,50 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
     <p class="t-body muted artist">キタニタツヤ</p>
     <p class="t-small muted sheet-meta"><span>BPM <b>≈160</b></span><span>4/4</span><span>キー <b>F♯m</b></span><span>譜面: ライブ録音からの採譜</span><span>MIDI（ピアノ）: <a href="midi/the-sunset-rust-corrodes-the-room-live-2021.mid" download>ダウンロード</a></span></p>
   </div>
-  <div class="live-tools">
-    <button class="btn btn-primary btn-sm" id="btnPlay" type="button">MIDI を再生</button>
-    <span class="t-data num time" id="time"></span>
-    <a class="btn btn-secondary btn-sm" href="https://www.youtube.com/watch?v=VBUQZz_d0Bw&t=193s" target="_blank" rel="noopener">ライブ映像を YouTube で開く（3:13 から）</a>
+  <div class="toolbar live-controls">
+    <button class="btn btn-primary" id="btnPlay" type="button">再生</button>
+    <div class="seek-group">
+      <span class="t-data num time" id="time"></span>
+      <label class="sr-only" for="seek">再生位置</label>
+      <input class="range" type="range" id="seek" min="0" max="1" step="0.01" value="0">
+    </div>
+    <span class="filter"><label for="vol">音量</label><input class="range range-short" type="range" id="vol" min="0" max="100" step="1" value="80"></span>
+    <span class="filter"><label for="speed">速さ</label><span class="select"><select class="field field-sm" id="speed"><option value="0.25">25%</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="1" selected>100%</option></select><svg class="icon" aria-hidden="true"><use href="#i-expand_more"/></svg></span></span>
+    <a class="btn btn-secondary btn-sm video-link" href="https://www.youtube.com/watch?v=VBUQZz_d0Bw&t=193s" target="_blank" rel="noopener">ライブ映像を YouTube で開く（3:13 から）</a>
   </div>
+  <main class="stage"><canvas id="cv" role="img" aria-label="落ちてくる音符と鍵盤（コード名つき）"></canvas></main>
+  <p class="t-small stage-note">時刻はライブ映像の時刻。キー: Space 再生・一時停止 / ← → 2 秒戻る・進む / Home 最初へ</p>
   <details class="legend t-small" open>
     <summary>凡例と注記<svg class="icon" aria-hidden="true"><use href="#i-expand_more"/></svg></summary>
-    <div class="legend-body"><p>キタニタツヤのライブ（2021-06-24。映像の説明では One Man Tour BOUNDARIES の名古屋 CLUB QUATTRO 公演）の映像の 3:13〜3:26 で鳴っているピアノを、録音から自動で採譜し、判断に迷った所の一部を耳で聞き比べて選び直した MIDI。抜けた音・余計な音がありうる。D2 などへ下る低い音は、音を楽器ごとに分けるとギター側に強く出て、ピアノの左手だという根拠が弱いので入れていない。</p><p>曲は「芥の部屋は錆色に沈む」の Dメロ（このサイトのキタニタツヤ版のシートでは 3:12〜3:25 の所）。MIDI の 0 秒は映像の 3:13.000。</p><p>映像は公式のものではなく、第三者がアップロードしたもの。このページには埋め込まず、リンクだけを置いた。消えることがある。</p><p>上の段のコード名は、キタニタツヤ版のシート（ChordTube の AI解析）の Dメロと同じ進行を、この演奏で測った拍（1 小節 約 1.50 秒、♩≈160）に合わせて置いたもの。MIDI の音と合わない所がある（例: 3:23.5 の C6 は Faug の C♯ と合わない）。</p><p>「MIDI を再生」は、この MIDI を Salamander Grand Piano の音で鳴らす（最初に約 3 MB を読み込む）。図をクリックすると、その位置から鳴らす。帯の長さはペダルで伸びる分を含む。一番下の帯はダンパーペダル。</p></div>
+    <div class="legend-body"><p>キタニタツヤのライブ（2021-06-24。映像の説明では One Man Tour BOUNDARIES の名古屋 CLUB QUATTRO 公演）の映像の 3:13〜3:26 で鳴っているピアノを、録音から自動で採譜し、判断に迷った所の一部を耳で聞き比べて選び直した MIDI。抜けた音・余計な音がありうる。D2 などへ下る低い音は、音を楽器ごとに分けるとギター側に強く出て、ピアノの左手だという根拠が弱いので入れていない。</p><p>曲は「芥の部屋は錆色に沈む」の Dメロ（このサイトのキタニタツヤ版のシートでは 3:12〜3:25 の所）。MIDI の 0 秒は映像の 3:13.000。</p><p>映像は公式のものではなく、第三者がアップロードしたもの。このページには埋め込まず、リンクだけを置いた。消えることがある。</p><p>コード名は、キタニタツヤ版のシート（ChordTube の AI解析）の Dメロと同じ進行を、この演奏で測った拍（1 小節 約 1.50 秒、♩≈160）に合わせて置いたもの。MIDI の音と合わない所がある（例: 3:23.5 の C6 は Faug の C♯ と合わない）。</p><p>音符は上から落ちてきて、鍵盤に届いた時に鳴る（3 秒先まで見える）。音符の長さはペダルで伸びる分を含む。横の実線は小節の頭、点線は小節の途中でコードが変わる所で、線の上がそのコード。鍵盤のすぐ上に今のコードを出す。右端の細い帯はダンパーペダル。</p><p>「再生」は、この MIDI を Salamander Grand Piano の音で鳴らす（最初に約 3 MB を読み込む）。</p></div>
   </details>
-  <main class="roll-wrap"><canvas id="cv" role="img" aria-label="MIDI の音符とコード"></canvas></main>
-  <p class="t-small roll-note">時刻はライブ映像の時刻。Space で再生・停止。</p>
 </div>
 <footer class="site-footer"><div class="container"><p class="disclaimer">MIDI: ライブ録音からの採譜（自動採譜を、一部だけ耳で選び直したもの）。コード: キタニタツヤ版のシートの Dメロ（ChordTube）。ピアノの音: Salamander Grand Piano（Alexander Holm、CC BY 3.0）。私的使用。</p></div></footer>
 <script>window.LIVE = {"notes":[[0.463,1.037,69,70],[0.537,0.707,66,62],[0.724,1.562,78,63],[0.725,1.25,73,64],[0.727,2.221,63,66],[1.004,1.815,66,66],[1.264,2.237,69,80],[1.47,2.036,73,66],[1.765,2.039,78,79],[2.03,2.584,81,72],[2.237,3.118,62,64],[2.239,2.824,69,49],[2.245,2.818,76,37],[2.246,3.067,66,63],[2.979,3.33,81,78],[2.984,3.558,76,68],[2.984,3.373,69,57],[3.265,3.534,83,74],[3.517,3.726,85,68],[3.676,4.315,76,64],[3.731,4.533,61,64],[3.732,4.533,83,59],[4.053,4.491,68,67],[4.325,5.089,71,79],[4.522,4.802,76,72],[4.796,5.158,83,72],[4.803,5.04,76,55],[5.054,5.3,76,65],[5.265,5.815,83,73],[5.268,5.5,71,68],[5.27,6.095,74,74],[5.274,5.815,79,78],[5.275,5.815,60,41],[5.277,5.815,67,61],[5.636,6.765,71,74],[5.814,6.765,86,76],[5.881,6.765,83,64],[5.943,6.765,79,76],[6.095,6.749,74,44],[6.384,6.765,67,61],[6.749,7.389,74,68],[6.753,7.356,69,88],[6.755,7.727,78,86],[6.76,7.389,59,68],[7.064,7.697,66,74],[7.356,7.821,69,86],[7.696,8.137,74,74],[7.907,8.254,78,87],[8.25,9.223,61,78],[8.253,9.202,73,57],[8.253,8.887,77,75],[8.569,9.501,65,60],[8.887,9.041,77,76],[9.05,9.25,85,81],[9.243,9.455,83,78],[9.431,9.632,81,80],[9.613,9.904,83,78],[9.784,10.525,76,76],[9.785,10.527,66,72],[9.789,10.364,81,75],[10.072,10.77,69,78],[10.509,10.895,84,68],[10.51,10.864,81,78],[10.515,11.41,77,64],[10.521,11.248,65,70],[10.813,11.219,73,76],[11.053,11.126,81,86],[11.259,11.96,76,70],[11.263,11.988,64,80],[12.0,12.69,78,85],[12.002,12.69,81,64],[12.003,12.69,73,64],[12.007,12.69,63,70],[12.285,12.752,83,66],[12.291,12.69,66,57],[12.546,12.734,85,80],[12.735,14.21,69,61],[12.735,14.21,78,70],[12.843,14.21,66,44]],"chords":[[0.745,2.248,"D♯m7-5"],[2.248,3.75,"DM7"],[3.75,5.252,"C♯m7"],[5.252,6.754,"CM7"],[6.754,8.256,"Bm7"],[8.256,9.759,"C♯7"],[9.759,10.51,"F♯m"],[10.51,11.261,"Faug"],[11.261,12.012,"A/E"],[12.012,12.763,"D♯m7-5"],[12.763,14.265,"DM7"]],"bars":[0.745,2.248,3.75,5.252,6.754,8.256,9.759,11.261,12.763,14.265],"len":14.51,"t0":193.0,"pedal":[[0.0,0.659],[5.63,5.815],[5.869,6.765],[7.03,7.389],[8.53,8.978],[12.25,12.69],[12.8,14.21]],"lo":58,"hi":87};</script>
 <script>
-/* The live Dメロ page: plays the MIDI with the site's Salamander samples (piano-samples.js, as the sheets' MIDI 演奏) on the
-   AudioContext clock, and draws the notes, the chords and the pedal on the video's time. No video is embedded. */
+/* The live Dメロ page: falling notes onto a keyboard, drawn the way midi-piano.html draws them (one note colour: no
+   left/right hands), with the chords falling at their changes and the current chord above the keyboard. The MIDI plays
+   with the site's Salamander samples (piano-samples.js, loaded on the first play) on the AudioContext clock.
+   No video is embedded. */
 (function () {
   "use strict";
   var L = window.LIVE, N = L.notes, $ = function (id) { return document.getElementById(id); };
-  var NAMES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
-  function nm(p) { return NAMES[p % 12] + (Math.floor(p / 12) - 1); }
-  function black(p) { return [1, 3, 6, 8, 10].indexOf(p % 12) >= 0; }
+  N.sort(function (a, b) { return a[0] - b[0]; });
+  var MAXLEN = 0; N.forEach(function (n) { MAXLEN = Math.max(MAXLEN, n[1] - n[0]); });
   function vt(s) { var v = L.t0 + s, m = Math.floor(v / 60); return m + ":" + (v - 60 * m).toFixed(1).padStart(4, "0"); }
 
-  /* ---------- sound (as the sheets' MIDI 演奏) ---------- */
-  var ctx = null, master = null, BUF = {}, KEYS = [], ready = null, voices = [];
-  var playing = false, t0 = 0, pos = 0, raf = 0;
+  /* ---------- sound ---------- */
+  var AC = null, master = null, BUF = {}, KEYS = [], ready = null, voices = [];
+  function volGain() { var v = +$("vol").value / 100; return v * v; }
   function audio() {
-    if (!ctx) {
-      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
-      ctx = new AC();
-      var comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
-      master = ctx.createGain(); master.gain.value = 0.8; master.connect(comp); comp.connect(ctx.destination);
+    if (!AC) {
+      var A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
+      AC = new A();
+      var comp = AC.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
+      master = AC.createGain(); master.gain.value = volGain(); master.connect(comp); comp.connect(AC.destination);
     }
-    if (ctx.state === "suspended") ctx.resume();
-    return ctx;
+    if (AC.state === "suspended") AC.resume();
+    return AC;
   }
   function load() {   // the samples (about 3 MB) only on the first play
     if (ready) return ready;
@@ -525,7 +532,7 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
         var m = /^([A-Z][a-z]?)(\d)$/.exec(name), k = 12 * (+m[2] + 1) + PCN[m[1]];
         var bin = atob(PCS_SAMPLES[name]), u8 = new Uint8Array(bin.length);
         for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-        return new Promise(function (res, rej) { ctx.decodeAudioData(u8.buffer, res, rej); }).then(function (b) { BUF[k] = b; });
+        return new Promise(function (res, rej) { AC.decodeAudioData(u8.buffer, res, rej); }).then(function (b) { BUF[k] = b; });
       }));
     }).then(function () { KEYS = Object.keys(BUF).map(Number); });
     ready.catch(function () { ready = null; });
@@ -533,7 +540,7 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
   }
   function voice(n, at, relAt) {
     var k = KEYS[0]; for (var i = 1; i < KEYS.length; i++) if (Math.abs(KEYS[i] - n[2]) < Math.abs(k - n[2])) k = KEYS[i];
-    var s = ctx.createBufferSource(), g = ctx.createGain();
+    var s = AC.createBufferSource(), g = AC.createGain();
     s.buffer = BUF[k]; s.playbackRate.value = Math.pow(2, (n[2] - k) / 12);
     g.gain.setValueAtTime(0.9 * Math.pow(n[3] / 127, 1.7), at); g.gain.setTargetAtTime(0, relAt, 0.09);
     s.connect(g); g.connect(master); s.start(at); s.stop(relAt + 0.8);
@@ -541,114 +548,170 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
     s.onended = function () { var j = voices.indexOf(v); if (j >= 0) voices.splice(j, 1); };
   }
   function hush() {
-    if (!ctx) return; var t = ctx.currentTime;
+    if (!AC) return; var t = AC.currentTime;
     voices.forEach(function (v) { try { v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0, t, 0.03); v.s.stop(t + 0.25); } catch (e) {} });
     voices = [];
   }
-  function now() {   // seconds on the MIDI's timeline, as heard
+
+  /* ---------- transport (as midi-piano.html) ---------- */
+  var playing = false, pos = 0, speed = 1, songAt = 0, acAt = 0, nextIdx = 0, seeking = false, dirty = true;
+  function now() { return playing ? Math.min(L.len, songAt + (AC.currentTime - acAt) * speed) : pos; }
+  function heard() {   // what is coming out of the speakers now: drawn from this
     if (!playing) return pos;
-    return ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0) - t0;
+    return Math.max(0, now() - (AC.outputLatency || AC.baseLatency || 0) * speed);
   }
+  function lowerBound(t) { var lo = 0, hi = N.length; while (lo < hi) { var m = (lo + hi) >> 1; if (N[m][0] < t) lo = m + 1; else hi = m; } return lo; }
+  function anchor(at) { songAt = at; acAt = AC.currentTime + 0.04; nextIdx = lowerBound(at - 0.001); }
   var btn = $("btnPlay");
-  function label(text, busy) { btn.textContent = text; btn.disabled = !!busy; }
-  function play(from) {
+  function label() { btn.textContent = playing ? "一時停止" : "再生"; }
+  function play() {
     if (!audio()) return;
-    label("読み込み中", true);
+    btn.disabled = true; btn.textContent = "読み込み中";
     load().then(function () {
-      hush();
-      t0 = ctx.currentTime + 0.08 - from; pos = from;
-      N.forEach(function (n) { if (n[0] >= from - 0.001) voice(n, t0 + n[0], t0 + n[1]); });
-      playing = true; label("停止"); tick();
-    }, function () { label("MIDI を再生"); btn.title = "ピアノの音を読み込めなかった"; });
+      btn.disabled = false;
+      if (pos >= L.len - 0.05) pos = 0;
+      playing = true; anchor(pos); label(); dirty = true;
+    }, function () { btn.disabled = false; label(); btn.title = "ピアノの音を読み込めなかった"; });
   }
-  function stop(at) { if (playing) { pos = at === undefined ? Math.max(0, now()) : at; playing = false; } hush(); label("MIDI を再生"); draw(); }
-  btn.addEventListener("click", function () { if (playing) stop(); else play(pos >= L.len - 0.05 ? 0 : pos); });
-  document.addEventListener("keydown", function (e) {
-    if (e.code !== "Space" || e.target.closest("input, select, textarea, a, summary")) return;
-    e.preventDefault(); if (playing) stop(); else if (!btn.disabled) play(pos >= L.len - 0.05 ? 0 : pos);
-  });
-  function tick() {
-    cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(function f() {
-      if (!playing) return;
-      if (now() >= L.len) { stop(0); return; }
-      draw(); raf = requestAnimationFrame(f);
-    });
+  function pause() { if (!playing) return; pos = now(); playing = false; hush(); label(); dirty = true; }
+  function seek(t) {
+    t = Math.max(0, Math.min(L.len, t));
+    if (playing) { hush(); anchor(t); } else pos = t;
+    dirty = true;
+  }
+  function setSpeed(s) { if (playing) { var t = now(); hush(); speed = s; anchor(t); } else speed = s; dirty = true; }
+  function schedule() {
+    if (!playing) return;
+    var t = now(), horizon = t + 0.2 * speed;
+    while (nextIdx < N.length && N[nextIdx][0] < horizon) {
+      var n = N[nextIdx++]; if (n[0] < t - 0.03) continue;
+      voice(n, acAt + (n[0] - songAt) / speed, acAt + (n[1] - songAt) / speed);
+    }
+    if (t >= L.len) { pause(); pos = L.len; }
   }
 
-  /* ---------- drawing ---------- */
-  var cv = $("cv"), g = cv.getContext("2d"), col = {}, W = 0, H = 0, dpr = 1;
-  var ROWH = 12, CHORD = 26, RULER = 18, PEDH = 14, KW = 46, ROWS = L.hi - L.lo + 1;
-  function colors() {
-    var cs = getComputedStyle(document.documentElement);
-    ["text", "text-2", "border", "border-strong", "fill", "bg", "cat1", "error", "highlight-tint", "kb-white", "kb-black", "kb-label", "font"].forEach(function (k) { col[k] = cs.getPropertyValue("--" + k).trim(); });
+  /* ---------- drawing (as midi-piano.html) ---------- */
+  var cv = $("cv"), g = cv.getContext("2d"), C = {}, layout = null;
+  var BLACK = [1, 3, 6, 8, 10], VIEW = 3;
+  function isBlack(p) { return BLACK.indexOf(((p % 12) + 12) % 12) >= 0; }
+  function readColors() {
+    var cs = getComputedStyle(document.documentElement), v = function (k) { return cs.getPropertyValue(k).trim(); };
+    C = { bg: v("--bg"), fill: v("--fill"), border: v("--border"), text: v("--text"), text2: v("--text-2"), tone: v("--kb-tone"),
+          kbW: v("--kb-white"), kbB: v("--kb-black"), kbGap: v("--kb-gap"), kbLab: v("--kb-label"), on: v("--kb-on"), font: v("--font"), r: parseFloat(v("--r-xs")) || 4 };
+    dirty = true;
   }
-  function size() {
-    dpr = window.devicePixelRatio || 1; W = cv.clientWidth; H = CHORD + RULER + ROWS * ROWH + PEDH + 4;
-    cv.style.height = H + "px"; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); draw();
+  function makeLayout(W, H) {
+    var lo = Math.max(21, L.lo - 2), hi = Math.min(108, L.hi + 2), p;
+    while (lo > 21 && (isBlack(lo) || hi - lo < 24)) lo--;
+    while (hi < 108 && (isBlack(hi) || hi - lo < 24)) hi++;
+    function whiteCount() { var c = 0; for (var q = lo; q <= hi; q++) if (!isBlack(q)) c++; return c; }
+    for (var turn = 0; whiteCount() * 60 < W && (lo > 21 || hi < 108); turn++) {   // white keys at most 60 px wide: widen the range
+      if (turn % 2 ? hi < 108 : lo <= 21) { do hi++; while (hi < 108 && isBlack(hi)); }
+      else { do lo--; while (lo > 21 && isBlack(lo)); }
+    }
+    var whites = []; for (p = lo; p <= hi; p++) if (!isBlack(p)) whites.push(p);
+    var ww = W / whites.length, kbH = Math.round(Math.max(64, Math.min(150, H * 0.2, ww * 6))), bw = ww * 0.6, bh = kbH * 0.62;
+    var keyX = {}; whites.forEach(function (q, j) { keyX[q] = j * ww; });
+    for (p = lo; p <= hi; p++) if (isBlack(p)) keyX[p] = keyX[p - 1] + ww - bw / 2;
+    return { lo: lo, hi: hi, whites: whites, ww: ww, kbH: kbH, bw: bw, bh: bh, keyX: keyX, W: W, H: H, hitY: H - kbH };
   }
-  function X(t) { return KW + t / L.len * (W - KW); }
-  function T(x) { return (x - KW) / (W - KW) * L.len; }
-  function Y(p) { return CHORD + RULER + (L.hi - p) * ROWH; }
-  function draw() {
-    if (!W) return;
-    var t = now(), top = CHORD + RULER, yb = top + ROWS * ROWH;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = col.bg; g.fillRect(0, 0, W, H);
-    g.textBaseline = "middle";
-    // chords
+  function roundRect(x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function render(W, H, t, Ly) {
+    var pps = Ly.hitY / VIEW, i, y;
+    g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
+    g.fillStyle = C.fill;   // octave guides
+    Ly.whites.forEach(function (p) { if (p % 12 === 0) g.fillRect(Math.round(Ly.keyX[p]), 0, 1, Ly.hitY); });
+    // bar lines (solid) and chord changes inside a bar (dashed), with the chord's name
+    g.font = "500 13px " + C.font; g.textBaseline = "bottom"; g.textAlign = "left";
     L.chords.forEach(function (c) {
-      var xa = X(c[0]), xb = X(c[1]), on = t >= c[0] && t < c[1] && (playing || t > 0);
-      g.fillStyle = on ? col["highlight-tint"] : col.fill; g.fillRect(xa + 1, 1, xb - xa - 2, CHORD - 4);
-      g.fillStyle = col.text; g.font = "500 13px " + col.font; g.textAlign = "left";
-      if (g.measureText(c[2]).width > xb - xa - 10) g.font = "500 11px " + col.font;
-      g.save(); g.beginPath(); g.rect(xa + 1, 0, xb - xa - 2, CHORD); g.clip(); g.fillText(c[2], xa + 5, CHORD / 2 - 1); g.restore();
+      y = Ly.hitY - (c[0] - t) * pps; if (y < -20 || y > Ly.hitY) return;
+      var bar = L.bars.some(function (b) { return Math.abs(b - c[0]) < 0.01; });
+      g.strokeStyle = C.border; g.lineWidth = 1; g.setLineDash(bar ? [] : [4, 4]);
+      g.beginPath(); g.moveTo(0, Math.round(y) + 0.5); g.lineTo(W, Math.round(y) + 0.5); g.stroke(); g.setLineDash([]);
+      g.fillStyle = C.text2; g.fillText(c[2], 8, Math.round(y) - 3);
     });
-    // rows and bar lines
-    for (var p = L.lo; p <= L.hi; p++) {
-      if (black(p)) { g.fillStyle = col.fill; g.fillRect(KW, Y(p), W - KW, ROWH); }
-      if (p % 12 === 0) { g.fillStyle = col.border; g.fillRect(KW, Y(p) + ROWH - 1, W - KW, 1); }
-    }
-    g.strokeStyle = col["border-strong"]; g.setLineDash([3, 4]); g.lineWidth = 1;
-    L.bars.forEach(function (b) { var x = Math.round(X(b)) + 0.5; g.beginPath(); g.moveTo(x, top); g.lineTo(x, yb); g.stroke(); });
-    g.setLineDash([]);
-    // ruler: the video's time each second
-    g.font = "400 11px " + col.font; g.textAlign = "center";
-    for (var s = 0; s <= L.len; s++) {
-      var x = Math.round(X(s)) + 0.5; g.fillStyle = col["border-strong"]; g.fillRect(x - 0.5, top - 4, 1, 4);
-      if (X(s) > KW + 12) { g.fillStyle = col["text-2"]; g.fillText(vt(s).replace(/\.0$/, ""), x, CHORD + RULER / 2 - 1); }
-    }
-    // notes (sounding length, pedal included)
-    g.font = "600 10px " + col.font; g.textAlign = "left";
-    N.forEach(function (n) {
-      var x = X(n[0]), w = Math.max(3, X(n[1]) - x - 1), y = Y(n[2]) + 1, h = ROWH - 2, on = playing && t >= n[0] && t < n[1];
-      g.globalAlpha = 0.45 + 0.55 * Math.min(1, Math.max(0, (n[3] - 30) / 60));
-      g.fillStyle = on ? col.error : col.cat1; g.fillRect(x, y, w, h); g.globalAlpha = 1;
-      if (w >= 26) { g.fillStyle = col.bg; g.fillText(nm(n[2]), x + 3, y + h / 2 + 0.5); }
+    // pedal: a thin lane at the right edge
+    g.fillStyle = C.text2; g.globalAlpha = 0.5;
+    L.pedal.forEach(function (d) {
+      var y1 = Math.min(Ly.hitY, Ly.hitY - (d[0] - t) * pps), y0 = Math.max(0, Ly.hitY - (Math.min(d[1], L.len) - t) * pps);
+      if (y1 - y0 >= 1) g.fillRect(W - 6, y0, 4, y1 - y0);
     });
-    // pedal
-    g.fillStyle = col.border; g.fillRect(KW, yb + 1, W - KW, 1);
-    g.fillStyle = col["text-2"]; g.globalAlpha = 0.55;
-    L.pedal.forEach(function (d) { g.fillRect(X(d[0]), yb + 4, Math.max(2, X(Math.min(d[1], L.len)) - X(d[0])), PEDH - 6); });
-    g.globalAlpha = 1; g.font = "400 10px " + col.font; g.textAlign = "right"; g.fillText("ペダル", KW - 6, yb + PEDH / 2 + 1);
+    g.globalAlpha = 1;
+    // falling notes; 2 px between a note and its re-strike
+    var active = {};
+    for (i = lowerBound(t - MAXLEN - 0.01); i < N.length; i++) {
+      var n = N[i]; if (n[0] > t + VIEW) break;
+      if (n[1] <= t) continue;
+      if (n[0] <= t) active[n[2]] = true;
+      var y1 = Ly.hitY - (n[0] - t) * pps, y0 = Math.max(0, Ly.hitY - (n[1] - t) * pps), yb = Math.min(Ly.hitY, y1);
+      if (n[1] < L.len) y0 = Math.min(yb, y0 + 2);
+      if (yb - y0 < 1) continue;
+      var black = isBlack(n[2]), x = black ? Ly.keyX[n[2]] : Ly.keyX[n[2]] + 1, w = black ? Ly.bw : Ly.ww - 2;
+      g.fillStyle = C.tone; roundRect(x, y0, w, yb - y0, C.r); g.fill();
+    }
+    // current chord, above the keyboard
+    var cur = null; L.chords.forEach(function (c) { if (c[0] <= t + 1e-6 && t < c[1]) cur = c[2]; });
+    if (cur) {
+      g.font = "500 14px " + C.font; var tw = g.measureText(cur).width;
+      g.fillStyle = C.bg; g.globalAlpha = 0.85; roundRect(6, Ly.hitY - 30, tw + 16, 24, 12); g.fill(); g.globalAlpha = 1;
+      g.fillStyle = C.text; g.textBaseline = "middle"; g.fillText(cur, 14, Ly.hitY - 18);
+    }
     // keyboard
-    for (p = L.lo; p <= L.hi; p++) {
-      g.fillStyle = black(p) ? col["kb-black"] : col["kb-white"]; g.fillRect(0, Y(p), KW - 4, ROWH);
-      g.fillStyle = col["border-strong"]; g.fillRect(0, Y(p) + ROWH - 1, KW - 4, 1); g.fillRect(KW - 5, Y(p), 1, ROWH);
-      if (p % 12 === 0 || p === L.lo + 1 || p === L.hi - 1) { g.fillStyle = black(p) ? col["kb-white"] : col["kb-label"]; g.textAlign = "right"; g.font = "400 10px " + col.font; g.fillText(nm(p), KW - 8, Y(p) + ROWH / 2 + 0.5); }
+    y = Ly.hitY;
+    g.fillStyle = C.kbW; g.fillRect(0, y, W, Ly.kbH);
+    Ly.whites.forEach(function (p) {
+      var x = Ly.keyX[p];
+      if (active[p]) { g.fillStyle = C.tone; g.fillRect(x, y, Ly.ww, Ly.kbH); }
+      g.fillStyle = C.kbGap; g.fillRect(Math.round(x + Ly.ww) - 1, y, 1, Ly.kbH);
+    });
+    if (Ly.ww >= 18) {
+      g.font = "400 12px " + C.font; g.textBaseline = "bottom"; g.textAlign = "center";
+      Ly.whites.forEach(function (p) { if (p % 12 === 0) { g.fillStyle = active[p] ? C.on : C.kbLab; g.fillText("C" + (p / 12 - 1), Ly.keyX[p] + Ly.ww / 2, y + Ly.kbH - 6); } });
     }
-    // playhead
-    if (playing || t > 0) { g.fillStyle = col.error; g.fillRect(X(t) - 1, top - 4, 2, yb - top + 4 + PEDH); }
-    $("time").textContent = vt(Math.max(0, t)) + " / " + vt(L.len);
+    for (var p = Ly.lo; p <= Ly.hi; p++) if (isBlack(p)) { g.fillStyle = active[p] ? C.tone : C.kbB; g.fillRect(Ly.keyX[p], y, Ly.bw, Ly.bh); }
+    g.fillStyle = C.border; g.fillRect(0, y, W, 1);
   }
-  cv.addEventListener("click", function (e) {
-    var r = cv.getBoundingClientRect(), x = e.clientX - r.left; if (x < KW) return;
-    var from = Math.max(0, Math.min(L.len - 0.05, T(x)));
-    if (playing) play(from); else { pos = from; play(from); }
+  function draw() {
+    var dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+    if (!W || !H) return;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); layout = null; }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!layout || layout.W !== W || layout.H !== H) layout = makeLayout(W, H);
+    render(W, H, heard(), layout);
+  }
+
+  /* ---------- UI ---------- */
+  var seekEl = $("seek");
+  seekEl.max = L.len.toFixed(2);
+  function tickUI() {
+    var t = heard();
+    $("time").textContent = vt(t) + " / " + vt(L.len);
+    if (!seeking) seekEl.value = t.toFixed(2);
+  }
+  function loop() {
+    schedule();
+    if (playing || dirty) { draw(); tickUI(); dirty = false; }
+    requestAnimationFrame(loop);
+  }
+  btn.addEventListener("click", function () { if (playing) pause(); else play(); });
+  seekEl.addEventListener("pointerdown", function () { seeking = true; });
+  seekEl.addEventListener("input", function () { seek(+seekEl.value); });
+  ["pointerup", "change", "blur"].forEach(function (ev) { seekEl.addEventListener(ev, function () { seeking = false; }); });
+  $("vol").addEventListener("input", function () { if (master) master.gain.setTargetAtTime(volGain(), AC.currentTime, 0.02); });
+  $("speed").addEventListener("change", function (e) { setSpeed(+e.target.value); });
+  document.addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("select, textarea, a, summary, input:not([type=range])")) return;
+    if (e.code === "Space") { e.preventDefault(); if (!btn.disabled) { if (playing) pause(); else play(); } }
+    else if (e.target.closest("input")) return;
+    else if (e.key === "ArrowLeft") { e.preventDefault(); seek(heard() - 2); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); seek(heard() + 2); }
+    else if (e.key === "Home") { e.preventDefault(); seek(0); }
   });
-  window.addEventListener("resize", size);
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () { colors(); draw(); });
-  colors(); size();
-  window.__live = { notes: N.length, playing: function () { return playing; }, voices: function () { return voices.length; }, now: now };
+  window.addEventListener("resize", function () { dirty = true; });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", readColors);
+  new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  readColors(); requestAnimationFrame(loop);
+  window.__live = { notes: N.length, playing: function () { return playing; }, voices: function () { return voices.length; }, now: heard, layout: function () { return layout; } };
 })();
 </script>
 </body>
