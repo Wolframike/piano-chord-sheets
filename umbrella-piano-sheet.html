@@ -450,6 +450,24 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
   .line { break-inside: avoid; background: var(--bg); border: 1px solid var(--border); }
   h2.sec { break-after: avoid; }
 }
+.tools .tabs .tab { height: 28px; }
+.sec-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin: var(--s7) 0 var(--s3); }
+.sec-row h2.sec { flex-wrap: wrap; margin: 0; }
+.sec-tabs { display: inline-flex; }
+.sec-tabs .tab { height: 24px; font-size: 13px; }
+.vsw { position: absolute; top: var(--s1); right: 0; z-index: 1; display: inline-flex; align-items: center; gap: var(--s1); height: 24px; padding: 0 var(--s2); border: 1px solid var(--border-strong); border-radius: var(--r-pill); background: var(--bg); color: var(--text); font: inherit; font-size: 12px; line-height: 1; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.vsw small { color: var(--text-2); font-size: 11px; font-weight: 400; }
+.vsw:hover { background: var(--fill-strong); }
+.cc.v1 .sym, .cc.v2 .sym, .cc.v1 .symmini, .cc.v2 .symmini { color: var(--cat2); }
+.cc.v2 { border-radius: var(--r-xs); background: var(--cat2-tint); outline: 1px solid var(--cat2); outline-offset: -1px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.legend .vkey { padding: 0 var(--s1); border-radius: var(--r-xs); color: var(--cat2); font-weight: 500; }
+.legend .vkey.fill { background: var(--cat2-tint); outline: 1px solid var(--cat2); outline-offset: -1px; }
+@media (min-width: 768px) and (max-width: 1023px) { .vsw { top: auto; bottom: 0; } }
+@media (max-width: 767px) {
+  .tools > .tabs { order: 1; flex: 1 0 100%; }
+  .vsw { position: static; order: 1; }
+}
+@media print { .vsw, .sec-tabs { display: none; } }
 </style>
 </head>
 <body>
@@ -462,10 +480,11 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
   <div class="sheet-head">
     <a class="back t-ui" href="index.html"><svg class="icon" aria-hidden="true"><use href="#i-arrow_back"/></svg>曲一覧</a>
     <h1 class="t-h2">雨傘</h1>
-    <p class="t-body muted artist">TOKIO／椎名林檎 — TOKIO 版のコード・椎名林檎版のキー</p>
+    <p class="t-body muted artist">TOKIO／椎名林檎 — 2つの版を切り替え・キーは椎名林檎版</p>
     <p class="t-small muted sheet-meta"><span>BPM <b>123</b></span><span>4/4</span><span id="keyLabel"></span><span>譜面: U-FRET＋ChordWiki</span></p>
   </div>
   <div class="tools toolbar" id="tools">
+    <div class="tabs" id="verTabs" role="group" aria-label="曲全体の版"></div>
     <span class="tool-group" role="group" aria-label="移調">
       <button class="btn btn-secondary btn-sm step" id="trDown" type="button" aria-label="半音下げる">−</button>
       <span class="trval num" id="trVal"></span>
@@ -504,7 +523,10 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
     <summary>凡例と注記<svg class="icon" aria-hidden="true"><use href="#i-expand_more"/></svg></summary>
     <div class="legend-body">
       <p><svg class="sw" viewBox="0 0 16 16" aria-hidden="true"><rect class="k-w rt" x="1" y="1" width="14" height="14" rx="2"/><circle class="k-ring" cx="8" cy="8" r="3.5"/></svg>輪のついた橙の鍵＝いちばん低い音（ルート。分数コードはベース）　<svg class="sw" viewBox="0 0 16 16" aria-hidden="true"><rect class="k-w ch" x="1" y="1" width="14" height="14" rx="2"/></svg>青＝コードの音（C4〜C6）　左手＝左手で弾くベース音（1〜2オクターブ下）　数字＝小節の中の拍　縦線＝小節線　幅＝コードの長さ</p>
-      <p>注: コードは TOKIO 版（キー B♭）を 4 半音上げ、椎名林檎版のキー D にそろえた。動画は椎名林檎のセルフカバー（アルバム『逆輸入 〜港湾局〜』）の公式音源。2つの録音は小節の構成が同じ（113 小節）なので、TOKIO 版のコードをそのまま同じ小節に置いた。TOKIO 版の録音と一緒に弾くときは移調を −4 にする。元は U-FRET の TOKIO 版の譜面で、ChordWiki の椎名林檎版の譜面と TOKIO 版の録音で確かめ、次の所を変えた（コードはキー D で書く）。Aメロ・最初の間奏の 8 小節目 E7→Em7。Bメロの最後の 2 拍に A7 を追加。サビの Am→Am7、B♭→B♭M7。落ちサビ F♯7→Daug、Bm→Bm/D（D を保って A→A♯→B→C と上がる）、4 小節目の後半 C→B♭6。Aメロの Bm7 の 7 度は、TOKIO 版のキーボードパートを弾いた動画と ChordWiki のライブ版の譜面にあるが、原曲の録音でははっきり聞き取れない。コードが半拍早く変わる所（食い）も、拍の頭に書いた。</p>
+      <p>注: <span class="vkey fill">紫に塗ったコード</span>＝林檎版で、TOKIO 版と違うコード　<span class="vkey">紫の文字だけのコード</span>＝林檎版で、7度か6度の音だけが違うコード　「林檎」「TOKIO」と書いたボタン＝もう一方の版のコード。押すとその小節だけが替わる。上のタブは曲全体を、見出しの横のタブはその部分だけを替える。</p>
+      <p>キーはどちらの版も椎名林檎版の D にそろえた（TOKIO 版は B♭ を 4 半音上げた）。動画は椎名林檎のセルフカバー（アルバム『逆輸入 〜港湾局〜』）の公式音源で、合うのは林檎版。2つの録音は小節の構成が同じ（113 小節）なので、どの小節で版を替えてもずれない。TOKIO 版の録音と一緒に弾くときは移調を −4 にする。コードが半拍早く変わる所（食い）も、拍の頭に書いた。</p>
+      <p>TOKIO 版: 元は U-FRET の TOKIO 版の譜面で、録音と ChordWiki の譜面で確かめて次の所を変えた（コードはキー D で書く）。Aメロ・最初の間奏の 8 小節目 E7→Em7。Bメロの最後の 2 拍に A7 を追加。サビの Am→Am7、B♭→B♭M7。落ちサビ F♯7→Daug、Bm→Bm/D（D を保って A→A♯→B→C と上がる）、4 小節目の後半 C→B♭6。Aメロの Bm7 の 7 度は、TOKIO 版のキーボードパートを弾いた動画と ChordWiki のライブ版の譜面にあるが、原曲の録音でははっきり聞き取れない。</p>
+      <p>林檎版: 元は ChordWiki のアルバム版の譜面で、U-FRET の椎名林檎版の譜面と、録音から分けたベースと伴奏の音で確かめて次の所を変えた。Aメロの最後 Em→E（G♯ が鳴り、G は聞こえない）、6 小節目 D/F♯→F♯m（2番の前半は D/F♯ のまま）。Bメロ 3 小節目 Gdim→C♯m7-5/G、4 小節目 F♯→F♯7（ベースが E も弾く）。サビの F♯→F♯/C♯、D7/A→Am（F♯ が聞こえない）、4 小節目 Gm/A♯ C7→B♭ B♭/C。落ちサビの後半は、録音のベース F♯→E→D→C→B→G を分数コードで書いた。アウトロの Gm7→G（B が鳴る）、A→Am。録音で決められず譜面に従った所: Aメロ 4 小節目の A（Am かもしれない）、最初の間奏の G（ChordWiki は Gm、U-FRET は G。3度の音がほとんど聞こえない）。ギターの倍音と区別できない 7 度は書いていない。</p>
     </div>
   </details>
   <main id="sheet"></main>
@@ -537,55 +559,55 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
   const NS = "umbrella";
   const SONG = { end: 221.554, eighths: true, sections: [
     { name: "Aメロ", note: "", lines: [
-      { t:"0:01", ts:1.066, ch:["D", "F#7", "Bm7", "Am7", "D7"], pos:[[0, 0], [1, 0], [2, 0], [3, 0], [3, 4]], tt:[1.066, 3.017, 4.968, 6.92, 7.895], M:4, B:[8, 8, 8, 8], sh:1 },
-      { t:"0:08", ts:8.871, ch:["GM7", "F#m7", "FM7", "Em7", "A7"], pos:[[0, 0], [1, 0], [2, 0], [3, 0], [3, 4]], tt:[8.871, 10.822, 12.773, 14.725, 15.7], M:4, B:[8, 8, 8, 8], sh:1 },
-      { t:"0:16", ts:16.676, ch:["D", "F#7", "Bm7", "Am7", "D7"], pos:[[0, 0], [1, 0], [2, 0], [3, 0], [3, 4]], tt:[16.676, 18.627, 20.578, 22.529, 23.505], M:4, B:[8, 8, 8, 8], sh:1 },
-      { t:"0:24", ts:24.481, ch:["GM7", "F#m7", "FM7", "Em7", "A7"], pos:[[0, 0], [1, 0], [2, 0], [3, 0], [3, 4]], tt:[24.481, 26.432, 28.383, 30.334, 31.31], M:4, B:[8, 8, 8, 8], sh:1 }
+      { t:"0:01", ts:1.066, ch:["D", "F#7", "Bm7", "Am7", "D7"], pos:[[0, 0], [1, 0], [2, 0], [3, 0], [3, 4]], tt:[1.066, 3.017, 4.968, 6.92, 7.895], M:4, B:[8, 8, 8, 8], sh:1, b:0, df:[0, 2, 1, 2], r:{ ch:["D", "F#m/C#", "Bm", "A"], pos:[[0, 0], [1, 0], [2, 0], [3, 0]], tt:[1.066, 3.017, 4.968, 6.92], lv:[0, 2, 1, 2] } },
+      { t:"0:08", ts:8.871, ch:["GM7", "F#m7", "FM7", "Em7", "A7"], pos:[[0, 0], [1, 0], [2, 0], [3, 0], [3, 4]], tt:[8.871, 10.822, 12.773, 14.725, 15.7], M:4, B:[8, 8, 8, 8], sh:1, b:4, df:[1, 1, 1, 2], r:{ ch:["G", "F#m", "F6", "E", "A"], pos:[[0, 0], [1, 0], [2, 0], [3, 0], [3, 4]], tt:[8.871, 10.822, 12.773, 14.725, 15.7], lv:[1, 1, 1, 2, 1] } },
+      { t:"0:16", ts:16.676, ch:["D", "F#7", "Bm7", "Am7", "D7"], pos:[[0, 0], [1, 0], [2, 0], [3, 0], [3, 4]], tt:[16.676, 18.627, 20.578, 22.529, 23.505], M:4, B:[8, 8, 8, 8], sh:1, b:8, df:[0, 1, 1, 2], r:{ ch:["D", "F#", "Bm", "A", "D"], pos:[[0, 0], [1, 0], [2, 0], [3, 0], [3, 4]], tt:[16.676, 18.627, 20.578, 22.529, 23.505], lv:[0, 1, 1, 2, 1] } },
+      { t:"0:24", ts:24.481, ch:["GM7", "F#m7", "FM7", "Em7", "A7"], pos:[[0, 0], [1, 0], [2, 0], [3, 0], [3, 4]], tt:[24.481, 26.432, 28.383, 30.334, 31.31], M:4, B:[8, 8, 8, 8], sh:1, b:12, df:[1, 1, 1, 2], r:{ ch:["G", "F#m", "F6", "E", "A"], pos:[[0, 0], [1, 0], [2, 0], [3, 0], [3, 4]], tt:[24.481, 26.432, 28.383, 30.334, 31.31], lv:[1, 1, 1, 2, 1] } }
     ]},
     { name: "Bメロ", note: "", lines: [
-      { t:"0:32", ts:32.286, ch:["Bm", "BmM7", "Bm7", "G#m7-5", "C#m7-5", "F#7"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0]], tt:[32.286, 33.261, 34.237, 35.212, 36.188, 38.139], M:4, B:[8, 8, 8, 8], sh:1 },
-      { t:"0:40", ts:40.09, ch:["Bm", "BmM7", "Bm7", "G#m7-5", "C#m7-5", "F#7", "A7"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[40.09, 41.066, 42.042, 43.017, 43.993, 45.944, 46.92], M:4, B:[8, 8, 8, 8], sh:1 }
+      { t:"0:32", ts:32.286, ch:["Bm", "BmM7", "Bm7", "G#m7-5", "C#m7-5", "F#7"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0]], tt:[32.286, 33.261, 34.237, 35.212, 36.188, 38.139], M:4, B:[8, 8, 8, 8], sh:1, b:16, df:[2, 2, 2, 0], r:{ ch:["Bm", "F#/A#", "D/A", "E/G#", "C#m7-5/G", "F#7"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0]], tt:[32.286, 33.261, 34.237, 35.212, 36.188, 38.139], lv:[0, 2, 2, 2, 2, 0] } },
+      { t:"0:40", ts:40.09, ch:["Bm", "BmM7", "Bm7", "G#m7-5", "C#m7-5", "F#7", "A7"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[40.09, 41.066, 42.042, 43.017, 43.993, 45.944, 46.92], M:4, B:[8, 8, 8, 8], sh:1, b:20, df:[2, 2, 2, 2], r:{ ch:["Bm", "F#/A#", "D/A", "E/G#", "G", "Em/F#", "A"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[40.09, 41.066, 42.042, 43.017, 43.993, 45.944, 46.92], lv:[0, 2, 2, 2, 2, 2, 1] } }
     ]},
     { name: "サビ", note: "", lines: [
-      { t:"0:47", ts:47.895, ch:["D", "F#7", "Bm", "Am7", "GM7", "BbM7", "C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[47.895, 48.871, 49.846, 50.822, 51.798, 53.749, 54.725], M:4, B:[8, 8, 8, 8], sh:1 },
-      { t:"0:55", ts:55.7, ch:["D", "F#7", "Bm", "Am7", "GM7", "BbM7", "C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[55.7, 56.676, 57.651, 58.627, 59.603, 61.554, 62.529], M:4, B:[8, 8, 8, 8], sh:1 }
+      { t:"0:47", ts:47.895, ch:["D", "F#7", "Bm", "Am7", "GM7", "BbM7", "C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[47.895, 48.871, 49.846, 50.822, 51.798, 53.749, 54.725], M:4, B:[8, 8, 8, 8], sh:1, b:24, df:[2, 1, 1, 2], r:{ ch:["D", "F#/C#", "Bm", "Am", "G", "Bb", "Bb/C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[47.895, 48.871, 49.846, 50.822, 51.798, 53.749, 54.725], lv:[0, 2, 0, 1, 1, 1, 2] } },
+      { t:"0:55", ts:55.7, ch:["D", "F#7", "Bm", "Am7", "GM7", "BbM7", "C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[55.7, 56.676, 57.651, 58.627, 59.603, 61.554, 62.529], M:4, B:[8, 8, 8, 8], sh:1, b:28, df:[2, 1, 1, 1], r:{ ch:["D", "F#/C#", "Bm", "Am", "G", "Bb", "C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[55.7, 56.676, 57.651, 58.627, 59.603, 61.554, 62.529], lv:[0, 2, 0, 1, 1, 1, 0] } }
     ]},
-    { name: "間奏", note: "林檎版の録音はここが別の進行（Dm・Gm のハーフタイム）なので、動画とは合わない", lines: [
-      { t:"1:03", ts:63.505, ch:["D", "F#7", "Bm7", "Am7", "D7"], pos:[[0, 0], [1, 0], [2, 0], [3, 0], [3, 4]], tt:[63.505, 65.456, 67.407, 69.359, 70.334], M:4, B:[8, 8, 8, 8], sh:1 },
-      { t:"1:11", ts:71.31, ch:["GM7", "F#m7", "FM7", "Em7", "A7"], pos:[[0, 0], [1, 0], [2, 0], [3, 0], [3, 4]], tt:[71.31, 73.261, 75.212, 77.164, 78.139], M:4, B:[8, 8, 8, 8], sh:1 }
+    { name: "間奏", note: "動画に合わせて弾くなら林檎版（TOKIO 版とは進行が違う）", lines: [
+      { t:"1:03", ts:63.505, ch:["D", "F#7", "Bm7", "Am7", "D7"], pos:[[0, 0], [1, 0], [2, 0], [3, 0], [3, 4]], tt:[63.505, 65.456, 67.407, 69.359, 70.334], M:4, B:[8, 8, 8, 8], sh:1, b:32, df:[2, 2, 2, 2], r:{ ch:["Dm", "G", "G", "Dm", "G", "G"], pos:[[0, 0], [0, 4], [1, 0], [2, 0], [2, 4], [3, 0]], tt:[63.505, 64.481, 65.456, 67.407, 68.383, 69.359], lv:[2, 2, 2, 2, 2, 2] } },
+      { t:"1:11", ts:71.31, ch:["GM7", "F#m7", "FM7", "Em7", "A7"], pos:[[0, 0], [1, 0], [2, 0], [3, 0], [3, 4]], tt:[71.31, 73.261, 75.212, 77.164, 78.139], M:4, B:[8, 8, 8, 8], sh:1, b:36, df:[2, 2, 2, 2], r:{ ch:["Dm", "G", "G", "Dm", "G", "G", "A"], pos:[[0, 0], [0, 4], [1, 0], [2, 0], [2, 4], [3, 0], [3, 4]], tt:[71.31, 72.286, 73.261, 75.212, 76.188, 77.164, 78.139], lv:[2, 1, 2, 2, 2, 2, 1] } }
     ]},
     { name: "Aメロ", note: "", lines: [
-      { t:"1:19", ts:79.115, ch:["D", "F#7", "Bm7", "Am7", "D7"], pos:[[0, 0], [1, 0], [2, 0], [3, 0], [3, 4]], tt:[79.115, 81.066, 83.017, 84.968, 85.944], M:4, B:[8, 8, 8, 8], sh:1 },
-      { t:"1:26", ts:86.92, ch:["GM7", "F#m7", "FM7", "Em7", "A7"], pos:[[0, 0], [1, 0], [2, 0], [3, 0], [3, 4]], tt:[86.92, 88.871, 90.822, 92.773, 93.749], M:4, B:[8, 8, 8, 8], sh:1 },
-      { t:"1:34", ts:94.725, ch:["D", "F#7", "Bm7", "Am7", "D7"], pos:[[0, 0], [1, 0], [2, 0], [3, 0], [3, 4]], tt:[94.725, 96.676, 98.627, 100.578, 101.554], M:4, B:[8, 8, 8, 8], sh:1 },
-      { t:"1:42", ts:102.529, ch:["GM7", "F#m7", "FM7", "Em7", "A7"], pos:[[0, 0], [1, 0], [2, 0], [3, 0], [3, 4]], tt:[102.529, 104.481, 106.432, 108.383, 109.359], M:4, B:[8, 8, 8, 8], sh:1 }
+      { t:"1:19", ts:79.115, ch:["D", "F#7", "Bm7", "Am7", "D7"], pos:[[0, 0], [1, 0], [2, 0], [3, 0], [3, 4]], tt:[79.115, 81.066, 83.017, 84.968, 85.944], M:4, B:[8, 8, 8, 8], sh:1, b:40, df:[0, 2, 1, 2], r:{ ch:["D", "F#m/C#", "Bm", "A"], pos:[[0, 0], [1, 0], [2, 0], [3, 0]], tt:[79.115, 81.066, 83.017, 84.968], lv:[0, 2, 1, 2] } },
+      { t:"1:26", ts:86.92, ch:["GM7", "F#m7", "FM7", "Em7", "A7"], pos:[[0, 0], [1, 0], [2, 0], [3, 0], [3, 4]], tt:[86.92, 88.871, 90.822, 92.773, 93.749], M:4, B:[8, 8, 8, 8], sh:1, b:44, df:[1, 2, 1, 2], r:{ ch:["G", "D/F#", "F6", "E", "A"], pos:[[0, 0], [1, 0], [2, 0], [3, 0], [3, 4]], tt:[86.92, 88.871, 90.822, 92.773, 93.749], lv:[1, 2, 1, 2, 1] } },
+      { t:"1:34", ts:94.725, ch:["D", "F#7", "Bm7", "Am7", "D7"], pos:[[0, 0], [1, 0], [2, 0], [3, 0], [3, 4]], tt:[94.725, 96.676, 98.627, 100.578, 101.554], M:4, B:[8, 8, 8, 8], sh:1, b:48, df:[0, 1, 1, 2], r:{ ch:["D", "F#", "Bm", "A", "D"], pos:[[0, 0], [1, 0], [2, 0], [3, 0], [3, 4]], tt:[94.725, 96.676, 98.627, 100.578, 101.554], lv:[0, 1, 1, 2, 1] } },
+      { t:"1:42", ts:102.529, ch:["GM7", "F#m7", "FM7", "Em7", "A7"], pos:[[0, 0], [1, 0], [2, 0], [3, 0], [3, 4]], tt:[102.529, 104.481, 106.432, 108.383, 109.359], M:4, B:[8, 8, 8, 8], sh:1, b:52, df:[1, 1, 1, 2], r:{ ch:["G", "F#m", "F6", "E", "A"], pos:[[0, 0], [1, 0], [2, 0], [3, 0], [3, 4]], tt:[102.529, 104.481, 106.432, 108.383, 109.359], lv:[1, 1, 1, 2, 1] } }
     ]},
     { name: "Bメロ", note: "", lines: [
-      { t:"1:50", ts:110.334, ch:["Bm", "BmM7", "Bm7", "G#m7-5", "C#m7-5", "F#7"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0]], tt:[110.334, 111.31, 112.286, 113.261, 114.237, 116.188], M:4, B:[8, 8, 8, 8], sh:1 },
-      { t:"1:58", ts:118.139, ch:["Bm", "BmM7", "Bm7", "G#m7-5", "C#m7-5", "F#7", "A7"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[118.139, 119.115, 120.09, 121.066, 122.042, 123.993, 124.968], M:4, B:[8, 8, 8, 8], sh:1 }
+      { t:"1:50", ts:110.334, ch:["Bm", "BmM7", "Bm7", "G#m7-5", "C#m7-5", "F#7"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0]], tt:[110.334, 111.31, 112.286, 113.261, 114.237, 116.188], M:4, B:[8, 8, 8, 8], sh:1, b:56, df:[2, 2, 2, 0], r:{ ch:["Bm", "F#/A#", "D/A", "E/G#", "C#m7-5/G", "F#7"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0]], tt:[110.334, 111.31, 112.286, 113.261, 114.237, 116.188], lv:[0, 2, 2, 2, 2, 0] } },
+      { t:"1:58", ts:118.139, ch:["Bm", "BmM7", "Bm7", "G#m7-5", "C#m7-5", "F#7", "A7"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[118.139, 119.115, 120.09, 121.066, 122.042, 123.993, 124.968], M:4, B:[8, 8, 8, 8], sh:1, b:60, df:[2, 2, 2, 2], r:{ ch:["Bm", "F#/A#", "D/A", "E/G#", "G", "Em/F#", "A"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[118.139, 119.115, 120.09, 121.066, 122.042, 123.993, 124.968], lv:[0, 2, 2, 2, 2, 2, 1] } }
     ]},
     { name: "サビ", note: "", lines: [
-      { t:"2:05", ts:125.944, ch:["D", "F#7", "Bm", "Am7", "GM7", "BbM7", "C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[125.944, 126.92, 127.895, 128.871, 129.846, 131.798, 132.773], M:4, B:[8, 8, 8, 8], sh:1 },
-      { t:"2:13", ts:133.749, ch:["D", "F#7", "Bm", "Am7", "GM7", "BbM7", "C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[133.749, 134.725, 135.7, 136.676, 137.651, 139.603, 140.578], M:4, B:[8, 8, 8, 8], sh:1 }
+      { t:"2:05", ts:125.944, ch:["D", "F#7", "Bm", "Am7", "GM7", "BbM7", "C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[125.944, 126.92, 127.895, 128.871, 129.846, 131.798, 132.773], M:4, B:[8, 8, 8, 8], sh:1, b:64, df:[2, 1, 1, 2], r:{ ch:["D", "F#/C#", "Bm", "Am", "G", "Bb", "Bb/C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[125.944, 126.92, 127.895, 128.871, 129.846, 131.798, 132.773], lv:[0, 2, 0, 1, 1, 1, 2] } },
+      { t:"2:13", ts:133.749, ch:["D", "F#7", "Bm", "Am7", "GM7", "BbM7", "C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[133.749, 134.725, 135.7, 136.676, 137.651, 139.603, 140.578], M:4, B:[8, 8, 8, 8], sh:1, b:68, df:[2, 1, 1, 1], r:{ ch:["D", "F#/C#", "Bm", "Am", "G", "Bb", "C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[133.749, 134.725, 135.7, 136.676, 137.651, 139.603, 140.578], lv:[0, 2, 0, 1, 1, 1, 0] } }
     ]},
-    { name: "間奏", note: "林檎版の録音はここが別の進行（D/F♯・G のハーフタイム）なので、動画とは合わない", lines: [
-      { t:"2:21", ts:141.554, ch:["Em7-5", "A7", "Dm", "G7"], pos:[[0, 0], [1, 0], [2, 0], [3, 0]], tt:[141.554, 143.505, 145.456, 147.407], M:4, B:[8, 8, 8, 8], sh:1 },
-      { t:"2:29", ts:149.359, ch:["Em7-5", "A7", "Bb", "C"], pos:[[0, 0], [1, 0], [2, 0], [3, 0]], tt:[149.359, 151.31, 153.261, 155.212], M:4, B:[8, 8, 8, 8], sh:1 }
+    { name: "間奏", note: "動画に合わせて弾くなら林檎版（TOKIO 版とは進行が違う）", lines: [
+      { t:"2:21", ts:141.554, ch:["Em7-5", "A7", "Dm", "G7"], pos:[[0, 0], [1, 0], [2, 0], [3, 0]], tt:[141.554, 143.505, 145.456, 147.407], M:4, B:[8, 8, 8, 8], sh:1, b:72, df:[2, 2, 2, 1], r:{ ch:["D/F#", "D/F#", "G", "G"], pos:[[0, 0], [1, 0], [2, 0], [3, 0]], tt:[141.554, 143.505, 145.456, 147.407], lv:[2, 2, 2, 1] } },
+      { t:"2:29", ts:149.359, ch:["Em7-5", "A7", "Bb", "C"], pos:[[0, 0], [1, 0], [2, 0], [3, 0]], tt:[149.359, 151.31, 153.261, 155.212], M:4, B:[8, 8, 8, 8], sh:1, b:76, df:[2, 2, 2, 2], r:{ ch:["D/F#", "D/F#", "G", "G"], pos:[[0, 0], [1, 0], [2, 0], [3, 0]], tt:[149.359, 151.31, 153.261, 155.212], lv:[2, 2, 2, 2] } }
     ]},
     { name: "落ちサビ", note: "", lines: [
-      { t:"2:37", ts:157.164, ch:["D", "Daug", "Bm/D", "D7", "GM7", "BbM7", "Bb6"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[157.164, 158.139, 159.115, 160.09, 161.066, 163.017, 163.993], M:4, B:[8, 8, 8, 8], sh:1 },
-      { t:"2:44", ts:164.968, ch:["D", "Daug", "Bm/D", "D7", "GM7", "BbM7", "C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[164.968, 165.944, 166.92, 167.895, 168.871, 170.822, 171.798], M:4, B:[8, 8, 8, 8], sh:1 }
+      { t:"2:37", ts:157.164, ch:["D", "Daug", "Bm/D", "D7", "GM7", "BbM7", "Bb6"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[157.164, 158.139, 159.115, 160.09, 161.066, 163.017, 163.993], M:4, B:[8, 8, 8, 8], sh:1, b:80, df:[0, 0, 1, 1], r:{ ch:["D", "Daug", "Bm/D", "D7", "G", "Bb"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0]], tt:[157.164, 158.139, 159.115, 160.09, 161.066, 163.017], lv:[0, 0, 0, 0, 1, 1] } },
+      { t:"2:44", ts:164.968, ch:["D", "Daug", "Bm/D", "D7", "GM7", "BbM7", "C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[164.968, 165.944, 166.92, 167.895, 168.871, 170.822, 171.798], M:4, B:[8, 8, 8, 8], sh:1, b:84, df:[2, 2, 2, 1], r:{ ch:["D/F#", "Daug/E", "Bm/D", "D7/C", "G/B", "G", "Bb", "C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [2, 4], [3, 0], [3, 4]], tt:[164.968, 165.944, 166.92, 167.895, 168.871, 169.846, 170.822, 171.798], lv:[2, 2, 0, 2, 2, 1, 1, 0] } }
     ]},
     { name: "サビ", note: "", lines: [
-      { t:"2:52", ts:172.773, ch:["D", "F#7", "Bm", "Am7", "GM7", "BbM7", "C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[172.773, 173.749, 174.725, 175.7, 176.676, 178.627, 179.603], M:4, B:[8, 8, 8, 8], sh:1 },
-      { t:"3:00", ts:180.578, ch:["D", "F#7", "Bm", "Am7", "GM7", "BbM7", "C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[180.578, 181.554, 182.529, 183.505, 184.481, 186.432, 187.407], M:4, B:[8, 8, 8, 8], sh:1 }
+      { t:"2:52", ts:172.773, ch:["D", "F#7", "Bm", "Am7", "GM7", "BbM7", "C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[172.773, 173.749, 174.725, 175.7, 176.676, 178.627, 179.603], M:4, B:[8, 8, 8, 8], sh:1, b:88, df:[2, 1, 1, 2], r:{ ch:["D", "F#/C#", "Bm", "Am", "G", "Bb", "Bb/C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[172.773, 173.749, 174.725, 175.7, 176.676, 178.627, 179.603], lv:[0, 2, 0, 1, 1, 1, 2] } },
+      { t:"3:00", ts:180.578, ch:["D", "F#7", "Bm", "Am7", "GM7", "BbM7", "C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[180.578, 181.554, 182.529, 183.505, 184.481, 186.432, 187.407], M:4, B:[8, 8, 8, 8], sh:1, b:92, df:[2, 1, 1, 1], r:{ ch:["D", "F#/C#", "Bm", "Am", "G", "Bb", "C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[180.578, 181.554, 182.529, 183.505, 184.481, 186.432, 187.407], lv:[0, 2, 0, 1, 1, 1, 0] } }
     ]},
     { name: "アウトロ", note: "", lines: [
-      { t:"3:08", ts:188.383, ch:["D", "F#7", "Bm", "Am7", "GM7", "BbM7", "C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[188.383, 189.359, 190.334, 191.31, 192.286, 194.237, 195.212], M:4, B:[8, 8, 8, 8], sh:1 },
-      { t:"3:16", ts:196.188, ch:["D", "F#7", "Bm", "Am7", "GM7", "BbM7", "C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[196.188, 197.164, 198.139, 199.115, 200.09, 202.042, 203.017], M:4, B:[8, 8, 8, 8], sh:1 },
-      { t:"3:23", ts:203.993, ch:["D", "F#7", "Bm", "Am7", "GM7", "BbM7", "C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[203.993, 204.968, 205.944, 206.92, 207.895, 209.846, 210.822], M:4, B:[8, 8, 8, 8], sh:1 },
-      { t:"3:31", ts:211.798, ch:["D", "F#7", "Bm", "Am7", "GM7", "BbM7", "C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[211.798, 212.773, 213.749, 214.725, 215.7, 217.651, 218.627], M:4, B:[8, 8, 8, 8], sh:1 },
-      { t:"3:39", ts:219.603, ch:["D"], pos:[[0, 0]], tt:[219.603], M:1, B:[8], sh:1 }
+      { t:"3:08", ts:188.383, ch:["D", "F#7", "Bm", "Am7", "GM7", "BbM7", "C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[188.383, 189.359, 190.334, 191.31, 192.286, 194.237, 195.212], M:4, B:[8, 8, 8, 8], sh:1, b:96, df:[2, 1, 1, 1], r:{ ch:["D", "F#/C#", "Bm", "Am", "G", "Bb", "C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[188.383, 189.359, 190.334, 191.31, 192.286, 194.237, 195.212], lv:[0, 2, 0, 1, 1, 1, 0] } },
+      { t:"3:16", ts:196.188, ch:["D", "F#7", "Bm", "Am7", "GM7", "BbM7", "C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[196.188, 197.164, 198.139, 199.115, 200.09, 202.042, 203.017], M:4, B:[8, 8, 8, 8], sh:1, b:100, df:[2, 1, 1, 1], r:{ ch:["D", "F#/C#", "Bm", "Am", "G", "Bb", "C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[196.188, 197.164, 198.139, 199.115, 200.09, 202.042, 203.017], lv:[0, 2, 0, 1, 1, 1, 0] } },
+      { t:"3:23", ts:203.993, ch:["D", "F#7", "Bm", "Am7", "GM7", "BbM7", "C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[203.993, 204.968, 205.944, 206.92, 207.895, 209.846, 210.822], M:4, B:[8, 8, 8, 8], sh:1, b:104, df:[2, 1, 1, 1], r:{ ch:["D", "F#/C#", "Bm", "Am", "G", "Bb", "C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[203.993, 204.968, 205.944, 206.92, 207.895, 209.846, 210.822], lv:[0, 2, 0, 1, 1, 1, 0] } },
+      { t:"3:31", ts:211.798, ch:["D", "F#7", "Bm", "Am7", "GM7", "BbM7", "C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[211.798, 212.773, 213.749, 214.725, 215.7, 217.651, 218.627], M:4, B:[8, 8, 8, 8], sh:1, b:108, df:[2, 1, 1, 1], r:{ ch:["D", "F#/C#", "Bm", "Am", "G", "Bb", "C"], pos:[[0, 0], [0, 4], [1, 0], [1, 4], [2, 0], [3, 0], [3, 4]], tt:[211.798, 212.773, 213.749, 214.725, 215.7, 217.651, 218.627], lv:[0, 2, 0, 1, 1, 1, 0] } },
+      { t:"3:39", ts:219.603, ch:["D"], pos:[[0, 0]], tt:[219.603], M:1, B:[8], sh:1, b:112, df:[0], r:{ ch:["D"], pos:[[0, 0]], tt:[219.603], lv:[0] } }
     ]}
   ]};
 
@@ -699,9 +721,40 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
   const BEAT8 = ["1","1+","2","2+","3","3+","4","4+"];
   const beatLabel = (slot, sub) => sub === 8 || SONG.eighths ? BEAT8[slot] : String(slot + 1);
 
-  let curSh = false, curT = null, curFrac = null, curAlt = null;   // set per chord cell while rendering
-  /* ===== render ===== */
+  let curSh = false, curT = null, curFrac = null, curAlt = null;
+  let curLv = 0;   // set per chord cell while rendering
   const $ = id => document.getElementById(id);
+
+  /* ===== two versions: every bar shows version 0 or 1 ===== */
+  const VER_NAME = ["TOKIO版", "椎名林檎版"], VER_SHORT = ["TOKIO", "林檎"];
+  const ver = SONG.sections.flatMap(s => s.lines.flatMap(l => l.df.map(() => 0)));
+  const barsOf = lns => lns.flatMap(l => l.df.map((_, m) => l.b + m).filter((_, m) => l.df[m]));   // only the bars that differ
+  const chordsAt = (ln, v, m) => { const s = v ? ln.r : ln; return s.pos.flatMap((p, i) => p[0] === m ? [{ sym: s.ch[i], pos: p, t: s.tt[i], lv: v ? s.lv[i] : 0 }] : []); };
+  const shownChords = ln => ln.df.flatMap((_, m) => chordsAt(ln, ver[ln.b + m], m));
+  function verTabs(bars, attrs) {
+    return VER_NAME.map((n, v) => { const on = bars.every(b => ver[b] === v); return `<button class="tab${on ? " active" : ""}" type="button" aria-pressed="${on}" data-ver="${v}" ${attrs}>${n}</button>`; }).join("");
+  }
+  function verChip(ln, m) {
+    if (!ln.df[m]) return "";
+    const v = 1 - ver[ln.b + m], c = chordsAt(ln, v, m).map(x => displaySym(x.sym, tr)).join(" ");
+    return `<button class="vsw" type="button" data-ver="${v}" data-bar="${ln.b + m}" aria-label="この小節を${VER_NAME[v]}（${c}）に替える" title="この小節を${VER_NAME[v]}に替える"><small>${VER_SHORT[v]}</small>${c}</button>`;
+  }
+  document.addEventListener("click", e => {
+    const btn = e.target.closest("[data-ver]");
+    if (!btn) return;
+    const d = btn.dataset, bars = d.bar ? [+d.bar] : barsOf(d.sec ? SONG.sections[+d.sec].lines : SONG.sections.flatMap(s => s.lines));
+    const pick = d.bar ? `[data-bar="${d.bar}"]` : d.sec ? `[data-sec="${d.sec}"][data-ver="${d.ver}"]` : `#verTabs [data-ver="${d.ver}"]`;
+    const rows = () => [...document.querySelectorAll(".line")], edge = $("tools").getBoundingClientRect().bottom;
+    const i = d.bar || d.sec ? -1 : Math.max(0, rows().findIndex(x => x.getBoundingClientRect().bottom > edge));
+    const top = () => (i < 0 ? document.querySelector(pick) : rows()[i]).getBoundingClientRect().top;   // what stays put: the pressed switch, or the line being read
+    const y = top();
+    bars.forEach(b => { ver[b] = +d.ver; });
+    render();
+    window.scrollBy({ top: top() - y, behavior: "instant" });
+    document.querySelector(pick).focus({ preventScroll: true });
+  });
+
+  /* ===== render ===== */
   function altTag() {
     if (!curAlt) return "";
     const a = curAlt, txt = (a.i ? "なし" : a.s ? displaySym(a.s, tr) : "") + (a.d ? "→" + a.d.map(s => displaySym(s, tr)).join("→") : "");
@@ -714,7 +767,7 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
     const v = voicing(sym, tr);
     const sh = (v.sharpish || curSh) && tr === 0;
     if (bassMode) {
-      return `<div class="cc" ${posStyle}>
+      return `<div class="cc${curLv ? " v" + curLv : ""}" ${posStyle}>
         <div class="top"><span class="symmini">${displaySym(sym, tr)}</span><span class="beat">${beatLabel(slot, sub)}</span>${altTag()}</div>
         <div class="bassnote">${nameOf(v.bassPc, sh)}</div>
         ${kbdBass(v.bassPc, sh)}
@@ -723,7 +776,7 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
     const marks = new Map();
     v.rh.forEach(m => { if (!marks.has(m)) marks.set(m, "ch"); });
     marks.set(60 + v.bassPc, "rt");
-    return `<div class="cc" ${posStyle}>
+    return `<div class="cc${curLv ? " v" + curLv : ""}" ${posStyle}>
       <div class="top"><span class="sym">${displaySym(sym, tr)}</span><span class="beat">${beatLabel(slot, sub)}</span>${altTag()}</div>
       ${kbd(marks)}
       <div class="hands">左手 <b>${nameOf(v.bassPc, sh)}</b> ｜ ${v.rh.map(x => nameOf(x, sh)).join("·")}</div>
@@ -736,11 +789,12 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
   }
   function render() {
     trLabels();
+    $("verTabs").innerHTML = verTabs(barsOf(SONG.sections.flatMap(s => s.lines)), "");
     $("btnBass").classList.toggle("active", bassMode); $("btnBass").setAttribute("aria-pressed", String(bassMode));
     $("sheet").innerHTML = SONG.sections.map((sec, si) => `
-      <h2 class="sec t-title">${sec.name}${sec.note ? `<small>${sec.note}</small>` : ""}</h2>
+      <div class="sec-row"><h2 class="sec t-title">${sec.name}${sec.note ? `<small>${sec.note}</small>` : ""}</h2>${barsOf(sec.lines).length ? `<div class="tabs sec-tabs" role="group" aria-label="${sec.name}の版">${verTabs(barsOf(sec.lines), `data-sec="${si}"`)}</div>` : ""}</div>
       ${sec.lines.map((ln, li) => {
-        const k = si + "-" + li, R = rhythmOf(k), chs = chordsOf(k);
+        const k = si + "-" + li, sel = shownChords(ln), R = { subs: rhythmOf(k).subs, pos: sel.map(c => c.pos) }, chs = sel.map(c => c.sym);
         const nIn = m => Math.max(1, chs.filter((_, ci) => R.pos[ci][0] === m).length);
         const meas = R.subs.map((sub, m) => {
           const inM = chs.map((sym, ci) => ({ sym, ci, p: R.pos[ci] }))
@@ -752,13 +806,13 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
           let left = gap * scale;
           const cells = inM.map((c, i) => {
             const w = adj[i] * scale;
-            curSh = !!ln.sh && !/b|^Em7-5/.test(c.sym); curT = ln.tt ? ln.tt[c.ci] : null; curFrac = c.p[1] / sub; curAlt = ln.al ? ln.al[c.ci] : null;
+            curSh = !!ln.sh && !/b|^Em7-5/.test(c.sym); curT = sel[c.ci].t; curLv = sel[c.ci].lv; curFrac = c.p[1] / sub; curAlt = ln.al ? ln.al[c.ci] : null;
             const cell = chordCell(c.sym, c.p[1], sub, left * 100, w * 100);
             left += w;
             return cell;
           }).join("");
           let bl = ""; if (!moved) for (let k = 2; k < sub; k += 2) bl += `<i class="bl" style="left:${(k / sub * 100).toFixed(3)}%"></i>`;
-          return `<div class="meas${cells ? "" : " empty"}${(m ^ 1) < R.subs.length ? "" : " lone"}" style="--mg:${nIn(m)}">${bl}${cells}</div>`;
+          return `<div class="meas${cells ? "" : " empty"}${(m ^ 1) < R.subs.length ? "" : " lone"}" style="--mg:${nIn(m)}">${bl}${cells}${verChip(ln, m)}</div>`;
         }).reduce((rows, b, m) => (m % 2 ? rows[rows.length - 1].push(b) : rows.push([b]), rows), [])
           .map(p => `<div class="mpair">${p.join("")}</div>`).join("");
         return `<div class="line" data-ts="${lnT(ln)}">
@@ -1013,6 +1067,9 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
     let count = 0;
     allLines.forEach(r => r.ln.ch.forEach(s => { all.add(s); count++; }));
     if (count !== 169) { console.error("SHEET SELFTEST count FAIL", count); fail++; }
+    let rc = 0;
+    allLines.forEach(r => r.ln.r.ch.forEach((s, i) => { all.add(s); rc++; const p = r.ln.r.pos[i]; if (p[0] >= r.ln.df.length || p[1] < 0 || p[1] >= 8) { console.error("SHEET SELFTEST version 1 position FAIL", s); fail++; } }));
+    if (rc !== 170 || allLines.some(r => r.ln.r.tt.length !== r.ln.r.ch.length || r.ln.r.lv.length !== r.ln.r.ch.length || r.ln.df.length !== r.ln.B.length)) { console.error("SHEET SELFTEST version 1 FAIL", rc); fail++; }
     all.forEach(s => { if (s !== "N.C.") try { parseChord(s); } catch (e) { console.error("SHEET SELFTEST FAIL", s); fail++; } });
     allLines.forEach(r => {
       const k = r.si + "-" + r.li, R = RHYTHM[k];
@@ -1167,6 +1224,7 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
       });
     }
     out.sort(function (a, b) { return a.t - b.t; });
+    if (next >= 0) { var sent = table && next > 0 ? table[next - 1].t : -Infinity; next = 0; while (next < out.length && out[next].t <= sent + 0.001) next++; }
     table = out; dirty = false;
   }
   new MutationObserver(function () { dirty = true; }).observe(document.body, { childList: true, subtree: true });
