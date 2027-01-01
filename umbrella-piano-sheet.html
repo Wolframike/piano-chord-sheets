@@ -398,9 +398,9 @@ h2.sec small { color: var(--text-2); font-size: 13px; font-weight: 400; }
 .cc svg.bkbd { max-width: var(--s9); }
 /* keyboard colours: a real-looking keyboard in both themes (deliberate exception to "dark = invert");
    marks are mid-tone so they read on white keys, black keys and both backgrounds (all >= 3:1) */
-:root { --kb-white: #ffffff; --kb-black: #1f1f1f; --kb-gap: #cccccc; --kb-label: #666666; --kb-tone: #2563eb; --kb-root: #d9480f; --kb-on: #ffffff; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --kb-white: #dcdcdc; --kb-gap: #8f8f8f; --kb-label: #4d4d4d; } }
-:root[data-theme="dark"] { --kb-white: #dcdcdc; --kb-gap: #8f8f8f; --kb-label: #4d4d4d; }
+:root { --kb-white: #ffffff; --kb-black: #1f1f1f; --kb-gap: #cccccc; --kb-label: #666666; --kb-tone: #2563eb; --kb-root: #d9480f; --kb-on: #ffffff; --kb-c: #15803d; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --kb-white: #dcdcdc; --kb-gap: #8f8f8f; --kb-label: #4d4d4d; --kb-c: #4ade80; } }
+:root[data-theme="dark"] { --kb-white: #dcdcdc; --kb-gap: #8f8f8f; --kb-label: #4d4d4d; --kb-c: #4ade80; }
 /* keyboard diagram (inline SVG, classes only) */
 .k-bg { fill: var(--kb-gap); }
 .k-w { fill: var(--kb-white); stroke: var(--kb-gap); }
@@ -409,6 +409,7 @@ h2.sec small { color: var(--text-2); font-size: 13px; font-weight: 400; }
 .k-w.rt, .k-b.rt { fill: var(--kb-root); stroke: var(--kb-root); }
 .k-ring { fill: none; stroke: var(--kb-on); stroke-width: 1.8; }
 .k-lab { fill: var(--kb-on); font-weight: 500; font-family: var(--font); }
+.k-dot { fill: var(--kb-c); }
 .k-c { fill: var(--kb-label); font-family: var(--font); }
 /* video dock */
 .ytdock { position: fixed; right: var(--s4); bottom: var(--s4); z-index: 30; width: calc(var(--s9) * 3 + var(--s6)); padding: var(--s3); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg); }
@@ -462,7 +463,7 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
 .cc.v2 { border-radius: var(--r-xs); background: var(--cat2-tint); outline: 1px solid var(--cat2); outline-offset: -1px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 .legend .vkey { padding: 0 var(--s1); border-radius: var(--r-xs); color: var(--cat2); font-weight: 500; }
 .legend .vkey.fill { background: var(--cat2-tint); outline: 1px solid var(--cat2); outline-offset: -1px; }
-@media (min-width: 768px) and (max-width: 1023px) { .vsw { top: auto; bottom: 0; } }
+@media (min-width: 768px) and (max-width: 1023px) { .vsw { top: auto; bottom: 0; } .meas { height: calc(var(--s9) + var(--s5)); } }
 @media (max-width: 767px) {
   .tools > .tabs { order: 1; flex: 1 0 100%; }
   .vsw { position: static; order: 1; }
@@ -522,7 +523,7 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
   <details class="legend t-small">
     <summary>凡例と注記<svg class="icon" aria-hidden="true"><use href="#i-expand_more"/></svg></summary>
     <div class="legend-body">
-      <p><svg class="sw" viewBox="0 0 16 16" aria-hidden="true"><rect class="k-w rt" x="1" y="1" width="14" height="14" rx="2"/><circle class="k-ring" cx="8" cy="8" r="3.5"/></svg>輪のついた橙の鍵＝いちばん低い音（ベースの音。分数コードは / の右の音）　<svg class="sw" viewBox="0 0 16 16" aria-hidden="true"><rect class="k-w ch" x="1" y="1" width="14" height="14" rx="2"/></svg>青＝コードの音（橙の鍵から上へ順に積む）　左手＝橙の鍵の1オクターブ下を左手で弾く　数字＝小節の中の拍　縦線＝小節線　幅＝コードの長さ</p>
+      <p><svg class="sw" viewBox="0 0 16 16" aria-hidden="true"><rect class="k-w rt" x="1" y="1" width="14" height="14" rx="2"/><circle class="k-ring" cx="8" cy="8" r="3.5"/></svg>輪のついた橙の鍵＝いちばん低い音（ベースの音。分数コードは / の右の音）　<svg class="sw" viewBox="0 0 16 16" aria-hidden="true"><rect class="k-w ch" x="1" y="1" width="14" height="14" rx="2"/></svg>青＝コードの音（橙の鍵から上へ順に積む）　<svg class="sw" viewBox="0 0 16 16" aria-hidden="true"><circle class="k-dot" cx="8" cy="8" r="4"/></svg>鍵盤の上の緑の点＝ド（C）の位置　左手＝橙の鍵の1オクターブ下を左手で弾く　数字＝小節の中の拍　縦線＝小節線　幅＝コードの長さ</p>
       <p>注: <span class="vkey fill">紫に塗ったコード</span>＝TOKIO 版で、林檎版と違うコード　<span class="vkey">紫の文字だけのコード</span>＝TOKIO 版で、7度か6度の音だけが違うコード　「林檎」「TOKIO」と書いたボタン＝もう一方の版のコード。押すとその小節だけが替わる。上のタブは曲全体を、見出しの横のタブはその部分だけを替える。</p>
       <p>コードの積み方: いちばん下の音を録音のベースに合わせ、コードの音をそこから上へ近い順に積んだ（ベースが 1 音ずつ降りる所は、コードも 1 段ずつ降りる）。ベースは、林檎版は椎名林檎の録音から、TOKIO 版は TOKIO の録音から、ほかの楽器と分けて拾った。ベースの速い経過音は入れていない。1オクターブ跳ぶだけの所は跳ばずにつないだ。ベースが鳴らない所（冒頭の 3 小節と落ちサビの前半など）は、伴奏の低い音と譜面に従った。</p>
       <p>キーはどちらの版も椎名林檎版の D にそろえた（TOKIO 版は B♭ を 4 半音上げた）。動画は椎名林檎のセルフカバー（アルバム『逆輸入 〜港湾局〜』）の公式音源で、合うのは林檎版。2つの録音は小節の構成が同じ（113 小節）なので、どの小節で版を替えてもずれない。TOKIO 版の録音と一緒に弾くときは移調を −4 にする。コードの時刻は、動画の録音のドラムとベースの打点に合わせた（BPM 123.0 で一定）。落ちサビの小節の途中のコードは、この録音では 3 拍目より半拍早く変わるので、そこに書いた（「2+」＝2拍目の裏。TOKIO 版の録音では 3 拍目）。</p>
@@ -692,8 +693,9 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
     const whites = [];
     for (let m = lo; m <= hi; m++) if (!isBlack(m)) whites.push(m);
     const width = whites.length * W;
-    let s = `<svg viewBox="0 0 ${width} ${H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect class="k-bg" width="${width}" height="${H}"/>`;
+    let s = `<svg viewBox="0 -15 ${width} ${H + 15}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect class="k-bg" width="${width}" height="${H}"/>`;
     whites.forEach((m, i) => {
+      if (m % 12 === 0) s += `<circle class="k-dot" cx="${i * W + W / 2}" cy="-8" r="6"/>`;
       const mk = marks.get(m);
       s += `<rect class="k-w${mk ? " " + mk : ""}" x="${i * W + 0.5}" y="0.5" width="${W - 1}" height="${H - 1}" rx="2"/>`;
       if (mk === "rt") s += `<circle class="k-ring" cx="${i * W + W / 2}" cy="13" r="4.5"/>`;
@@ -713,7 +715,8 @@ body.dockopen.dockmini main#sheet { padding-bottom: calc(var(--s9) * 2 + var(--s
   function kbdBass(pc, sh) {
     const W = 26, BW = 16, H = 74, BH = H * 0.62, width = 7 * W;
     const WPC = [0, 2, 4, 5, 7, 9, 11], BPCm = { 1: 1, 3: 2, 6: 4, 8: 5, 10: 6 };
-    let s = `<svg class="bkbd" viewBox="0 0 ${width} ${H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect class="k-bg" width="${width}" height="${H}"/>`;
+    let s = `<svg class="bkbd" viewBox="0 -15 ${width} ${H + 15}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect class="k-bg" width="${width}" height="${H}"/>`;
+    s += `<circle class="k-dot" cx="${W / 2}" cy="-8" r="6"/>`;
     WPC.forEach((p, i) => {
       const mk = p === pc;
       s += `<rect class="k-w${mk ? " rt" : ""}" x="${i * W + 0.5}" y="0.5" width="${W - 1}" height="${H - 1}" rx="2"/>`;
